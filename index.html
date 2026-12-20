@@ -78,8 +78,17 @@ button{font:inherit;color:inherit}
 .r-c{--rc:#99a0a8}.r-u{--rc:#25a065}.r-r{--rc:#2f6fe0}.r-l{--rc:#f2a900}
 /* reveal */
 .reveal{text-align:center}
+.revtop{position:sticky;top:8px;z-index:6;display:flex;justify-content:center;margin:10px 0 4px}
+.revtop .btn{box-shadow:0 10px 30px -8px rgba(0,0,0,.8)}
+.pulls .flip:not(.on){content-visibility:auto;contain-intrinsic-size:auto 172px auto 240px}
+.flip:not(.on) .foil::after,.pulls.many .flip .foil::after{animation:none}
+.pulls.many .flip .inner{transition-duration:.45s}
+.pack.gold{background:linear-gradient(155deg,#fff3b0 0%,#ffd34d 30%,#d49a0a 62%,#7a4e00 100%)!important;color:#2b1900;box-shadow:0 0 0 2px #ffe58a,0 0 40px 6px rgba(255,200,60,.55),0 30px 50px -20px rgba(0,0,0,.7)!important}
+.pack.gold .pk-top,.pack.gold .pk-name,.pack.gold .pk-sub{color:#2b1900}
+.btn.gold{background:linear-gradient(90deg,#ffe58a,#d49a0a)!important;color:#2b1900!important}
+.gtag{display:inline-block;margin:0 0 10px;padding:4px 12px;border-radius:99px;background:linear-gradient(90deg,#ffe58a,#d49a0a);color:#2b1900;font-weight:700;font-size:.9rem}
 .pulls{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:940px;margin:18px auto 6px}
-.flip{width:calc((100% - 24px)/3);max-width:172px;aspect-ratio:5/7;perspective:900px;background:none;border:0;padding:0;cursor:pointer;animation:deal .45s var(--d) both}
+.flip{width:calc((100% - 24px)/3);max-width:172px;aspect-ratio:5/7;perspective:900px;background:none;border:0;padding:0;cursor:pointer;animation:deal .45s var(--d) backwards}
 @media(min-width:760px){.flip{width:calc((100% - 48px)/5)}}
 .flip .inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
 .flip.on .inner{transform:rotateY(180deg)}
@@ -407,6 +416,7 @@ body::after{background:linear-gradient(118deg,transparent 0 29%,rgba(255,43,214,
 .band>.head .lead,.band>.head .small,.band>.small,.band>.none,.prog>span,.link.quiet{text-shadow:0 1px 6px #000,0 0 2px #000}
 .ghost{background:rgba(10,10,16,.78)}
 .band.reveal,.band.game{background:rgba(7,7,11,.6);border-radius:28px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.reveal{background:rgba(7,7,11,.8);-webkit-backdrop-filter:none;backdrop-filter:none}
 /* fond irisé des cartes brillantes */
 .card.foil{--cardink:#f6f3ff;--cardmuted:rgba(232,228,255,.74);background:radial-gradient(120% 70% at 85% 0%,rgba(150,90,255,.38),transparent 60%),radial-gradient(90% 60% at 0% 100%,rgba(0,200,255,.26),transparent 60%),linear-gradient(160deg,#1d1238 0%,#0e1430 50%,#22102a 100%);color:var(--cardink)}
 .card.foil.r-l{--cardink:#fff6df;--cardmuted:rgba(255,236,196,.76);background:radial-gradient(120% 70% at 85% 0%,rgba(255,190,60,.40),transparent 60%),radial-gradient(90% 60% at 0% 100%,rgba(255,90,150,.22),transparent 60%),linear-gradient(160deg,#2c1d06 0%,#160f05 50%,#2a1210 100%)}
@@ -632,9 +642,10 @@ function nextTxt(){if(me.stock>=MAX)return'réserve pleine';const ms=Math.max(0,
 function fixMe(m){m.coins=Math.max(0,+m.coins||0);m.stock=Math.max(0,+m.stock||0);m.tick=+m.tick||Date.now();m.col=m.col&&typeof m.col==='object'?m.col:{};return m}
 
 /* tirage */
-function roll(min){const ks=ORD.slice(ORD.indexOf(min)),tot=ks.reduce((a,k)=>a+R[k].w,0);let x=Math.random()*tot;for(const k of ks){x-=R[k].w;if(x<0)return k}return ks[ks.length-1]}
+function roll(min,g){const W=k=>R[k].w*(g&&(k==='r'||k==='l')?2:1),ks=ORD.slice(ORD.indexOf(min)),tot=ks.reduce((a,k)=>a+W(k),0);let x=Math.random()*tot;for(const k of ks){x-=W(k);if(x<0)return k}return ks[ks.length-1]}
 function pick(rar){const by=k=>cards.filter(c=>c.rarity===k),i=ORD.indexOf(rar);for(let j=i;j>=0;j--){const p=by(ORD[j]);if(p.length)return p[Math.random()*p.length|0]}for(let j=i+1;j<4;j++){const p=by(ORD[j]);if(p.length)return p[Math.random()*p.length|0]}}
-const draw=()=>Array.from({length:SIZE},(_,i)=>({c:pick(roll(i===SIZE-1?'u':'c')),f:Math.random()<FOIL}));
+const draw=g=>Array.from({length:SIZE},(_,i)=>({c:pick(roll(i===SIZE-1?'u':'c',g)),f:Math.random()<FOIL}));
+const isGold=n=>n>=12&&(n-12)%21===0,nextNo=()=>(+((me&&me.st)||{}).packs||0)+1,toGold=()=>{const a=nextNo();let n=a;while(!isGold(n))n++;return n-a};
 
 /* rendu des cartes */
 const PH='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',packs={};
@@ -675,12 +686,12 @@ const chipsOf=items=>items.length?items.map(i=>{const c=cardById(i.id);return `<
 /* vues */
 const V={
 booster(){norm();const n=me.stock;if(!cards.length)return `<section class="band hero"><div class="in"><div class="stage"><div class="pack" aria-hidden="true">${packInner()}</div></div><div class="side"><h1>Le jeu attend ses premiers souvenirs</h1><p class="lead">Ajoute une photo de famille pour créer la première carte. Ensuite, elle pourra sortir dans les boosters de tout le monde.</p><button class="btn big" data-act="tab" data-tab="creer">Créer une carte</button></div></div></section>`;
-return `<section class="band hero"><div class="in"><div class="stage"><button class="pack" data-act="open" ${n?'':'disabled'} aria-label="Ouvrir un booster">${packInner()}${n?`<span class="badge">${n}</span>`:''}</button></div>
-<div class="side"><h1>${n?pl(n,'booster')+' à ouvrir':'Plus de booster pour l’instant'}</h1>
+const gd=isGold(nextNo()),tg=toGold(),om=Math.min(n,MULTI,tg||1);
+return `<section class="band hero"><div class="in"><div class="stage"><button class="pack${gd&&n?' gold':''}" data-act="open" ${n?'':'disabled'} aria-label="Ouvrir un booster">${packInner()}${n?`<span class="badge">${n}</span>`:''}</button></div>
+<div class="side"><h1>${n?pl(n,'booster')+' à ouvrir':'Plus de booster pour l’instant'}</h1>${gd?'<span class="gtag">Le prochain est un booster doré</span>':`<span class="gtag">Booster doré dans ${tg+1}</span>`}
 <p class="lead">Un booster offert toutes les 30 minutes, gardé jusqu’à 24 h (${MAX} en réserve). Prochain : <b id="next">${nextTxt()}</b></p>
-${n?`<div class="opens"><button class="btn big" data-act="open" data-k="1">Ouvrir 1</button>${n>=5?'<button class="btn big" data-act="open" data-k="5">Ouvrir 5</button>':''}${n>=2&&n!==5?`<button class="btn big" data-act="open" data-k="${Math.min(n,MULTI)}">Ouvrir ${Math.min(n,MULTI)}</button>`:''}</div>`:''}<button class="btn ghostb" data-act="buypack" data-one="1">Acheter un booster · ${PACK} pièces</button>
-<div class="odds">${ORD.map(k=>`<div class="r-${k}"><span class="gem"></span>${R[k].n}<b>${String(R[k].w).replace('.',',')} %</b></div>`).join('')}<div><span class="gem holo"></span>Version brillante<b>${FOIL*100} %</b></div></div>
-<p class="small">Chances par carte. ${SIZE} cartes par booster, la dernière est au moins peu commune.</p></div></div></section>`},
+${n?gd?`<div class="opens"><button class="btn big gold" data-act="open" data-k="1">Ouvrir le booster doré</button></div>`:`<div class="opens"><button class="btn big" data-act="open" data-k="1">Ouvrir 1</button>${om>=5?'<button class="btn big" data-act="open" data-k="5">Ouvrir 5</button>':''}${om>=2&&om!==5?`<button class="btn big" data-act="open" data-k="${om}">Ouvrir ${om}</button>`:''}</div>`:''}<button class="btn ghostb" data-act="buypack" data-one="1">Acheter un booster · ${PACK} pièces</button>
+<div class="odds">${ORD.map(k=>`<div class="r-${k}"><span class="gem"></span>${R[k].n}<b>${String(R[k].w).replace('.',',')} %</b></div>`).join('')}<div><span class="gem holo"></span>Version brillante<b>${FOIL*100} %</b></div></div></div></div></section>`},
 collection(){if(fam!=='all'&&!famList().includes(fam))fam='all';if(cYear!=='all'&&!yearList().includes(cYear))cYear='all';const base=cards.filter(c=>(fam==='all'||famOf(c)===fam)&&(cYear==='all'||yearOf(c)===cYear)),tot=base.length,own=base.filter(c=>owns(c.id)).length,fo=base.filter(c=>qty(c.id,1)).length;
 const list=colList(),nf=colFilterCount(),scope=[fam!=='all'?'Souvenirs de '+esc(fam):'',cYear!=='all'?(cYear==='?'?'Sans date':esc(cYear)):''].filter(Boolean).join(' · ');
 return `<section class="band"><div class="head"><h1>Ma collection</h1><div class="prog"><div class="bar"><i style="width:${tot?own/tot*100:0}%"></i></div><span>${scope?scope+' · ':''}${own} / ${tot} cartes · ${pl(fo,'brillante')}<span id="packprog">${packTotal&&packDone<packTotal?' · photos '+Math.round(packDone/packTotal*100)+' %':''}</span></span></div><div class="colacts"><button class="btn ghostb" data-act="tab" data-tab="creer">Ajouter un souvenir</button>${dupPlan().n?`<button class="link quiet" data-act="selldups">Vendre mes doubles (${dupPlan().n})</button>`:''}<button class="link quiet" data-act="badges">Mes badges · ${badgeCount()} / ${BADGES.length}</button>${editor?'<button class="link quiet" data-act="tab" data-tab="raretes">Modifier les raretés</button>':''}</div></div>
@@ -842,9 +853,9 @@ function msOpen(i){const C=G.cells;if(G.over)return;if(C[i].open){const now=Date
  const st=[i];while(st.length){const j=st.pop();if(C[j].open)continue;C[j].open=true;C[j].flag=false;if(!C[j].adj)nb(j).forEach(k=>{if(!C[k].open&&!C[k].mine)st.push(k)})}
  if(C.filter(c=>c.open).length===N2-G.m)finish('win',(Date.now()-G.t0)/1000,null,gm('mines').rw[G.lv]);drawGame()}
 /* memory */
-function memTap(i){const t=G.tiles[i];if(G.busy||t.open||t.done||G.over)return;t.open=true;if(G.first===null){G.first=i;return drawGame()}
+function memTap(i){if(G.miss){const[x,y]=G.miss;G.tiles[x].open=G.tiles[y].open=false;G.miss=null;G.first=null}const t=G.tiles[i];if(G.busy||t.open||t.done||G.over)return drawGame();t.open=true;if(G.first===null){G.first=i;return drawGame()}
  const a=G.tiles[G.first];G.moves++;if(a.f===t.f){a.done=t.done=true;G.found++;G.first=null;if(G.found===G.faces.length){if(G.duel){duelEnd(G.moves);return drawGame()}const np=G.faces.length,rw=gm('memory').rw[G.lv];finish('win',G.moves,null,Math.max(rw/3,rw-Math.max(0,G.moves-np*2)))}return drawGame()}
- G.busy=true;drawGame();setTimeout(()=>{a.open=t.open=false;G.first=null;G.busy=false;if(G&&G.k==='memory')drawGame()},850)}
+ G.miss=[G.first,i];drawGame()}
 /* freecell : cartes {r:1..13,s:0..3}, 0♠ 1♥ 2♦ 3♣ */
 const SU=['♠','♥','♦','♣'],RK=['','A','2','3','4','5','6','7','8','9','10','V','D','R'],isRed=c=>c.s===1||c.s===2;
 function fcDeal(nc){const deck=shuffle([...Array(52).keys()].map(i=>({r:i%13+1,s:i/13|0})));const cols=[[],[],[],[],[],[],[],[]];deck.forEach((c,i)=>cols[i%8].push(c));return{cols,cells:Array(nc).fill(null),found:[[],[],[],[]],sel:null,moves:0,hist:[],lastTap:null}}
@@ -999,11 +1010,11 @@ function navDetail(d){if(detailIds.length<2||!modalFn)return;detailIdx=(detailId
  M.addEventListener('touchend',e=>{if(detailIds.length<2||!$('#sheet .dnav'))return;if(e.target.closest('input,textarea,form'))return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4&&Date.now()-st<800)navDetail(dx<0?1:-1)},{passive:true});
  document.addEventListener('keydown',e=>{if(!modalFn||!$('#sheet .dnav')||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;if(e.key==='ArrowRight')navDetail(1);else if(e.key==='ArrowLeft')navDetail(-1)})}
 /* révélation : une animation par rareté, la légendaire se fait désirer (3 secousses, puis éclat) */
-function revealFlip(b,force){if(!b||b.classList.contains('on'))return;const r=b.dataset.r||'c';
+function revealFlip(b,force,quiet){if(!b||b.classList.contains('on'))return;const r=b.dataset.r||'c';
  if(r==='l'&&!force&&!reduce){const n=(+b.dataset.k||0)+1;b.dataset.k=n;if(n<4){b.classList.remove('shk1','shk2','shk3');void b.offsetWidth;b.classList.add('shk'+n);try{navigator.vibrate&&navigator.vibrate(30*n)}catch(e){}return}}
  b.classList.remove('shk1','shk2','shk3');b.classList.add('on','fx-'+r);b.setAttribute('aria-label','Lire la carte en entier');
  if(r==='l'&&!reduce){const f=document.createElement('div');f.className='flash';document.body.appendChild(f);setTimeout(()=>f.remove(),1300);try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}}
- revLabel()}
+ if(!quiet)revLabel()}
 const revLabel=()=>{const b=document.getElementById('revbtn');if(b)b.textContent=document.querySelector('.flip:not(.on):not([data-r=l])')?'Tout retourner':revK>1?'Voir le récapitulatif':'Continuer'};
 /* vente groupée des doubles : on garde 1 exemplaire normal et 1 brillant de chaque carte */
 function dupPlan(){let n=0,coins=0;const items=[];if(!me)return{n,coins,items};for(const c of cards){const a=qty(c.id,0),f=qty(c.id,1);if(a>1){n+=a-1;coins+=(a-1)*val(c,false);items.push([c.id,0,a-1])}if(f>1){n+=f-1;coins+=(f-1)*val(c,true);items.push([c.id,1,f-1])}}return{n,coins,items}}
@@ -1079,10 +1090,11 @@ function xferImport(f){let d;try{const t=String(f.code.value||'').trim();if(!t.s
  me.coins=Math.max(+me.coins||0,+d.coins||0);me.stock=Math.max(+me.stock||0,+d.stock||0);if(d.best&&typeof d.best==='object'&&!Object.keys(me.best||{}).length)me.best=d.best;me.imported=Date.now();saveMe();closeModal();renderTop();render();toast('Collection récupérée : '+pl(Object.keys(d.col||{}).length,'carte')+' !')}
 function useGift(f){const c=String(f.code.value||'').trim().toUpperCase(),g=GIFTS[c];if(!g)return toast('Code inconnu.');me.gifts=Array.isArray(me.gifts)?me.gifts:[];if(me.gifts.includes(c))return toast('Code déjà utilisé.');me.gifts.push(c);me.stock+=g.b||0;me.coins+=g.c||0;saveMe();closeModal();renderTop();render();toast([g.b?'+'+g.b+' boosters':'',g.c?'+'+g.c+' pièces':''].filter(Boolean).join(' et ')+' !')}
 function openPack(k){norm();if(!cards.length)return toast('Ajoute d’abord des souvenirs dans « Créer ».');k=Math.max(1,Math.min(k||1,MULTI,me.stock));if(me.stock<1)return toast('Plus de booster : le prochain arrive bientôt.');
-const pulls=[];for(let i=0;i<k;i++)pulls.push(...draw());pulls.forEach(p=>{p.n=!owns(p.c.id);addC(p.c.id,p.f,1)});me.stock-=k;bump('packs',k);if(k>=10)bump('big10');saveMe();lock=true;renderTop();scrollTo(0,0);
-$('#view').innerHTML=`<section class="band hero"><div class="stage"><div class="pack tear">${packInner()}${k>1?`<span class="badge">${k}</span>`:''}</div></div></section>`;
+const gold=isGold(nextNo());if(gold)k=1;else k=Math.min(k,toGold());
+const pulls=[];for(let i=0;i<k;i++)pulls.push(...draw(gold));pulls.sort((a,b)=>(a.c.rarity==='l')-(b.c.rarity==='l'));pulls.forEach(p=>{p.n=!owns(p.c.id);addC(p.c.id,p.f,1)});me.stock-=k;bump('packs',k);if(k>=10)bump('big10');saveMe();lock=true;renderTop();scrollTo(0,0);
+$('#view').innerHTML=`<section class="band hero"><div class="stage"><div class="pack tear${gold?' gold':''}">${packInner()}${k>1?`<span class="badge">${k}</span>`:''}</div></div></section>`;
 revPulls=pulls;revK=k;
-setTimeout(()=>{if(!lock)return;$('#view').innerHTML=`<section class="band reveal"><h1>${k>1?k+' boosters ouverts':'Ton booster'}</h1><div class="pulls">${pulls.map((p,i)=>`<button class="flip r-${p.c.rarity}" data-r="${p.c.rarity}" data-act="flip" data-id="${esc(p.c.id)}" data-f="${p.f?1:0}" style="--d:${Math.min(i,20)*(k>1?45:90)}ms" aria-label="Retourner la carte ${i+1}"><div class="inner"><div class="face back">${backHTML()}</div><div class="face front">${cardHTML(p.c,{foil:p.f,isNew:p.n})}</div></div></button>`).join('')}</div><div class="row center"><button class="btn big" id="revbtn" data-act="revealnext">Tout retourner</button></div></section>`},reduce?30:950)}
+setTimeout(()=>{if(!lock)return;$('#view').innerHTML=`<section class="band reveal"><h1>${gold?'Booster doré':k>1?k+' boosters ouverts':'Ton booster'}</h1><div class="revtop"><button class="btn big" id="revbtn" data-act="revealnext">Tout retourner</button></div><div class="pulls${k>2?' many':''}">${pulls.map((p,i)=>`<button class="flip r-${p.c.rarity}" data-r="${p.c.rarity}" data-act="flip" data-id="${esc(p.c.id)}" data-f="${p.f?1:0}" style="--d:${Math.min(i,20)*(k>1?45:90)}ms" aria-label="Retourner la carte ${i+1}"><div class="inner"><div class="face back">${backHTML()}</div><div class="face front">${cardHTML(p.c,{foil:p.f,isNew:p.n})}</div></div></button>`).join('')}</div></section>`},reduce?30:950)}
 function recapHTML(pulls,k){const g=new Map();pulls.forEach(p=>{const key=p.c.id+':'+(p.f?1:0),o=g.get(key)||{c:p.c,f:p.f,n:0,isNew:false};o.n++;o.isNew=o.isNew||p.n;g.set(key,o)});
 const L=[...g.values()].sort((a,b)=>ORD.indexOf(b.c.rarity)-ORD.indexOf(a.c.rarity)||(b.f-a.f)||(b.isNew-a.isNew)||(a.c.no-b.c.no));
 const cnt=r=>pulls.filter(p=>p.c.rarity===r).length,nw=new Set(pulls.filter(p=>p.n).map(p=>p.c.id)).size,fo=pulls.filter(p=>p.f).length;
@@ -1152,13 +1164,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 switch(b.dataset.act){
 case'tab':go(b.dataset.tab);break;case'badges':hidePop();openModal(badgesHTML);break;case'setrar':setRar(id,b.dataset.r,b);break;case'rfilt':rfilt=b.dataset.k;document.querySelectorAll('[data-act=rfilt]').forEach(x=>x.classList.toggle('on',x.dataset.k===rfilt));applyRFilter();break;case'open':openPack(+b.dataset.k||1);break;case'selldups':openModal(sellDupsHTML);break;case'selldupsok':sellDups();break;
 case'flip':if(b.classList.contains('on'))openDetail(id,[...document.querySelectorAll('.pulls .flip.on')].map(x=>x.dataset.id),+b.dataset.f);else revealFlip(b);break;
-case'revealnext':{const box=$('.pulls'),all=[...document.querySelectorAll('.flip')],hid=all.filter(f=>!f.classList.contains('on')&&f.dataset.r!=='l');
+case'revealnext':{const box=$('.pulls'),all=[...box.querySelectorAll('.flip')],hid=all.filter(f=>!f.classList.contains('on')&&f.dataset.r!=='l');
  if(!hid.length){if(revK>1){$('#view').innerHTML=recapHTML(revPulls,revK);scrollTo(0,0)}else{lock=false;render()}break}
  const isF=f=>f.dataset.f==='1',key=f=>f.dataset.r==='l'?(isF(f)?0:1):(isF(f)?2:3),ord=all.map((f,i)=>({f,i})).sort((a,b)=>key(a.f)-key(b.f)||a.i-b.i).map(o=>o.f);
- const moved=ord.some((f,i)=>f!==all[i]),before=new Map(all.map(f=>[f,f.getBoundingClientRect()]));
- if(moved){ord.forEach(f=>{f.style.animation='none';box.appendChild(f)});if(!reduce)ord.forEach(f=>{const a=before.get(f),b=f.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;if(dx||dy)f.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:520,easing:'cubic-bezier(.2,.8,.2,1)'})})}
- const t0=moved&&!reduce?560:0,st=revK>1?Math.max(25,600/hid.length):130;hid.sort((a,b)=>ord.indexOf(a)-ord.indexOf(b)).forEach((f,i)=>setTimeout(()=>revealFlip(f,true),reduce?0:t0+i*st));
- revLabel();if(ord.some(f=>f.dataset.r==='l'&&!f.classList.contains('on')))toast('Les légendaires t’attendent en haut : touche-les pour les révéler.')}break;
+ const moved=ord.some((f,i)=>f!==all[i]),vh=innerHeight,vis=r=>r.bottom>-50&&r.top<vh+50;
+ hid.forEach(f=>revealFlip(f,true,true));
+ if(moved){const before=reduce?null:new Map(all.map(f=>{const r=f.getBoundingClientRect();return[f,vis(r)?r:null]}));const fr=document.createDocumentFragment();ord.forEach(f=>{f.style.animation='none';fr.appendChild(f)});box.appendChild(fr);
+  if(before)ord.forEach(f=>{const a=before.get(f);if(!a)return;const b=f.getBoundingClientRect();if(!vis(b))return;const dx=a.left-b.left,dy=a.top-b.top;if(dx||dy)f.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:480,easing:'cubic-bezier(.2,.8,.2,1)'})})}
+ revLabel()}break;
 case'flipall':document.querySelectorAll('.flip').forEach((f,i)=>setTimeout(()=>f.classList.add('on'),i*130));break;
 case'endreveal':lock=false;render();break;case'buypack':if(b.dataset.one)bq=1;buyPack(b);break;case'bq':setBq(b);break;case'filt':filt=b.dataset.k;colMax=180;render();break;case'fam':fam=b.dataset.k;colMax=180;render();break;case'cfopen':openModal(colFilterHTML);break;case'cfshow':cShow=b.dataset.k;colMax=180;render();break;case'cfyear':cYear=b.dataset.k;colMax=180;render();break;case'cfreset':cShow='own';filt='all';fam='all';cYear='all';colMax=180;render();break;case'cfclr':{const k=b.dataset.k;if(k==='show')cShow='own';else if(k==='type')filt='all';else if(k==='fam')fam='all';else cYear='all';colMax=180;render()}break;case'colmore':colMax+=180;render();break;
 case'detail':openDetail(id,b.closest('.grid')?colList().map(c=>c.id):b.closest('.bankgrid')?bankOffers().map(c=>c.id):b.closest('.recap')?[...document.querySelectorAll('.recap [data-id]')].map(x=>x.dataset.id):[id],+b.dataset.f||0);break;
