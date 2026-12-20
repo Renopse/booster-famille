@@ -9,6 +9,6 @@ window.FB_CONFIG = {
   appId: "1:54456743349:web:3b677b9fc3b3b7be1755fc"
 };
 window.FAMILLE = {
-  code: "FAMILLE",        // code famille demandé à la première connexion
-  admins: []               // prénoms, ex. ["Mélo"] : qui peuvent régler les raretés et supprimer des cartes
+  code: "Roucaute",        // code famille demandé à la première connexion
+  admins: [Renaud]               // prénoms, ex. ["Mélo"] : qui peuvent régler les raretés et supprimer des cartes
 };
