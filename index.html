@@ -556,6 +556,9 @@ body::after{background:linear-gradient(118deg,transparent 0 29%,rgba(255,43,214,
 :root,:root[data-theme]{--muted:#e8e6f0}
 /* création de cartes réservée aux administrateurs */
 body:not(.can-create) [data-tab=creer]{display:none!important}
+/* pièces volantes */
+.flycoin{position:fixed;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;z-index:60;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff7c2 0 18%,#ffd84a 40%,#e9a90f 75%,#a86f00 100%);box-shadow:0 0 0 2px #b77a00 inset,0 0 12px rgba(255,216,74,.85),0 0 24px rgba(255,242,0,.45);will-change:transform,opacity}
+.flycoin::after{content:'';position:absolute;inset:6px;border-radius:50%;border:1.5px solid rgba(140,90,0,.55)}
 /* jauge de duel */
 .dbar{position:fixed;right:6px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;font:800 12px Outfit,Inter,sans-serif;color:#f3f3f6;--c:#7cff4f}
 .dbar .dtrack{position:relative;width:16px;height:min(46vh,340px);border-radius:999px;background:rgba(10,10,16,.75);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18),0 0 14px rgba(0,0,0,.5)}
@@ -1056,6 +1059,16 @@ async function sendFb(f){const m=String(f.m.value||'').trim();if(!m||fbSending)r
  fbOut={text:fbText(mm,c2),url,opened:false,copied:false};refreshModal()}
 /* actions */
 async function locked(ref,fn,quiet){try{const r=await ref.acquire({holder:uid,ttlMs:8000});if(!r.acquired){if(!quiet)toast('Un instant, quelqu’un d’autre est dessus.');return false}const s=await ref.get();if(!s.exists){if(!quiet)toast('Trop tard, c’est déjà parti !');return true}await fn(s.data());return true}catch(e){if(!quiet)toast('Action impossible, réessaie.');return false}}
+/* pièces qui s'envolent du porte-monnaie vers le bouton d'achat, puis le compteur de boosters rebondit */
+function coinFly(btn,n){const from=document.getElementById('coins'),to=document.getElementById('packs');if(reduce||!from||!btn||!btn.getBoundingClientRect)return;
+ const a=(from.closest('.pill,button,span')||from).getBoundingClientRect(),z=btn.getBoundingClientRect();if(!z.width)return;
+ const ax=a.left+a.width/2,ay=a.top+a.height/2,zx=z.left+z.width/2,zy=z.top+z.height/2;let last=0;
+ for(let i=0;i<n;i++){const c=document.createElement('span');c.className='flycoin';document.body.appendChild(c);
+  const d=i*55,sx=ax+(Math.random()-.5)*16,sy=ay,ex=zx+(Math.random()-.5)*z.width*.5,ey=zy+(Math.random()-.5)*z.height*.4,mx=(sx+ex)/2+(Math.random()-.5)*140,my=Math.min(sy,ey)-60-Math.random()*90,dur=720+Math.random()*220;last=Math.max(last,d+dur);
+  c.animate([{transform:`translate(${sx}px,${sy}px) scale(.6) rotateY(0)`,opacity:0},{transform:`translate(${sx}px,${sy+18}px) scale(1.15) rotateY(180deg)`,opacity:1,offset:.12},{transform:`translate(${mx}px,${my}px) scale(1.05) rotateY(540deg)`,offset:.55},{transform:`translate(${ex}px,${ey}px) scale(.55) rotateY(900deg)`,opacity:.9}],{duration:dur,delay:d,easing:'cubic-bezier(.3,.1,.4,1)',fill:'both'}).onfinish=()=>c.remove()}
+ const pill=from.closest('.pill,button,span');if(pill)pill.animate([{transform:'scale(1)'},{transform:'scale(.88)'},{transform:'scale(1)'}],{duration:300});
+ setTimeout(()=>{const b2=document.querySelector('[data-act=buypack]')||btn;b2.animate([{boxShadow:'0 0 0 0 rgba(255,214,90,.9)'},{boxShadow:'0 0 0 14px rgba(255,214,90,0)'}],{duration:450});
+  const t=to&&(to.closest('.pill,button,span')||to);if(t)t.animate([{transform:'scale(1)'},{transform:'scale(1.35)',filter:'drop-shadow(0 0 10px #fff200)'},{transform:'scale(1)'}],{duration:480,easing:'cubic-bezier(.3,1.6,.5,1)'})},last-80)}
 let revPulls=[],revK=1,pkT=0;
 const GIFTS={BOOST48:48};
 let xferCode='';
@@ -1085,7 +1098,7 @@ function shopHTML(){const a=bqAff(),q=bqFix(),ok=a>=q;return `<div class="shop" 
 <div class="qk">${[1,5,10].map(n=>`<button data-act="bq" data-n="${n}" class="${q===n?'on':''}" ${n>a&&n>1?'disabled':''}>×${n}</button>`).join('')}<button data-act="bq" data-n="${a}" class="${a>1&&q===a?'on':''}" ${a<2?'disabled':''}>Max${a>1?' ('+a+')':''}</button></div>
 <button class="btn" data-act="buypack" ${ok?'':'disabled'}>Acheter ${q} · ${q*PACK} pièces</button></div></div>`}
 function setBq(b){if(b.dataset.n)bq=+b.dataset.n;else bq+=+b.dataset.d;bqFix();const el=$('#shop');if(el)el.outerHTML=shopHTML()}
-function buyPack(){const q=bqFix(),cost=q*PACK;if(me.coins<cost)return toast('Il te faut '+cost+' pièces.');me.coins-=cost;norm();me.stock+=q;saveMe();toast(q>1?q+' boosters ajoutés à ta réserve !':'Booster ajouté à ta réserve !');bq=1;render()}
+function buyPack(btn){const q=bqFix(),cost=q*PACK;if(me.coins<cost)return toast('Il te faut '+cost+' pièces.');coinFly(btn,Math.min(18,9+q*2));me.coins-=cost;norm();me.stock+=q;saveMe();toast(q>1?q+' boosters ajoutés à ta réserve !':'Booster ajouté à ta réserve !');bq=1;render()}
 function bankSell(id,f){const c=cardById(id);if(!c||qty(id,f)<1)return;addC(id,f,-1);const v=val(c,f);me.coins+=v;saveMe();toast('+'+v+' pièces');if(!owns(id))closeModal();render()}
 async function listCard(id,f,price,hours){const c=cardById(id);price=Math.min(99999,Math.max(1,parseInt(price)||(c?val(c,f):0)));hours=ADUR.some(a=>a[0]===+hours)?+hours:24;if(!c||qty(id,f)<1||!price)return;addC(id,f,-1);saveMe();closeModal();render();
 try{const now=Date.now();await db.collection('market').add({seller:uid,cardId:id,foil:!!f,auc:1,start:price,bid:0,bidder:null,nb:0,owed:[],end:now+hours*3600e3,status:'open',at:now});toast('« '+c.title+' » est aux enchères pour '+ADUR.find(a=>a[0]===hours)[1]+'.')}catch(e){addC(id,f,1);saveMe();render();toast('Mise en vente impossible.')}}
@@ -1147,7 +1160,7 @@ case'revealnext':{const box=$('.pulls'),all=[...document.querySelectorAll('.flip
  const t0=moved&&!reduce?560:0,st=revK>1?Math.max(25,600/hid.length):130;hid.sort((a,b)=>ord.indexOf(a)-ord.indexOf(b)).forEach((f,i)=>setTimeout(()=>revealFlip(f,true),reduce?0:t0+i*st));
  revLabel();if(ord.some(f=>f.dataset.r==='l'&&!f.classList.contains('on')))toast('Les légendaires t’attendent en haut : touche-les pour les révéler.')}break;
 case'flipall':document.querySelectorAll('.flip').forEach((f,i)=>setTimeout(()=>f.classList.add('on'),i*130));break;
-case'endreveal':lock=false;render();break;case'buypack':if(b.dataset.one)bq=1;buyPack();break;case'bq':setBq(b);break;case'filt':filt=b.dataset.k;colMax=180;render();break;case'fam':fam=b.dataset.k;colMax=180;render();break;case'cfopen':openModal(colFilterHTML);break;case'cfshow':cShow=b.dataset.k;colMax=180;render();break;case'cfyear':cYear=b.dataset.k;colMax=180;render();break;case'cfreset':cShow='own';filt='all';fam='all';cYear='all';colMax=180;render();break;case'cfclr':{const k=b.dataset.k;if(k==='show')cShow='own';else if(k==='type')filt='all';else if(k==='fam')fam='all';else cYear='all';colMax=180;render()}break;case'colmore':colMax+=180;render();break;
+case'endreveal':lock=false;render();break;case'buypack':if(b.dataset.one)bq=1;buyPack(b);break;case'bq':setBq(b);break;case'filt':filt=b.dataset.k;colMax=180;render();break;case'fam':fam=b.dataset.k;colMax=180;render();break;case'cfopen':openModal(colFilterHTML);break;case'cfshow':cShow=b.dataset.k;colMax=180;render();break;case'cfyear':cYear=b.dataset.k;colMax=180;render();break;case'cfreset':cShow='own';filt='all';fam='all';cYear='all';colMax=180;render();break;case'cfclr':{const k=b.dataset.k;if(k==='show')cShow='own';else if(k==='type')filt='all';else if(k==='fam')fam='all';else cYear='all';colMax=180;render()}break;case'colmore':colMax+=180;render();break;
 case'detail':openDetail(id,b.closest('.grid')?colList().map(c=>c.id):b.closest('.bankgrid')?bankOffers().map(c=>c.id):b.closest('.recap')?[...document.querySelectorAll('.recap [data-id]')].map(x=>x.dataset.id):[id],+b.dataset.f||0);break;
 case'dnav':navDetail(+b.dataset.d);break;case'ver':modalFoil=+b.dataset.f;refreshModal();break;
 case'banksell':bankSell(id,+b.dataset.f);break;case'delcard':delCard(id);break;case'close':closeModal();break;
