@@ -55,13 +55,13 @@ button{font:inherit;color:inherit}
 @media(min-width:760px){.hero .in{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
 .stage{display:grid;place-items:center;min-height:340px}
 .pack{position:relative;width:min(58vw,230px);aspect-ratio:5/7.4;border:0;border-radius:10px;padding:0;background:linear-gradient(150deg,#ff5468 0%,#d7263d 45%,#8f0f25 100%);color:#fff;box-shadow:0 26px 40px -14px rgba(110,8,30,.65),inset 0 0 0 3px rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden;cursor:pointer;font-family:Outfit,sans-serif}
-.pack::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%);background-size:300% 100%;animation:sheen 3.5s ease-in-out infinite;pointer-events:none}
+.pack::after{content:'';position:absolute;top:0;bottom:0;left:0;width:300%;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%);animation:sheenT 3.5s ease-in-out infinite;pointer-events:none;will-change:transform}
 .crimp{position:absolute;left:0;right:0;height:14px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.2) 0 4px,rgba(255,255,255,.14) 4px 8px)}.crimp.t{top:0}.crimp.b{bottom:0}
 .pk-top{font-size:16px;opacity:.9}
 .sunbig{width:42%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#ffc533 55%,#f29e1f);box-shadow:0 0 0 8px rgba(255,197,51,.25),0 0 40px rgba(255,197,51,.6)}
 .pk-name{font-size:clamp(30px,9vw,42px);line-height:1;font-weight:800}
 .pk-sub{font:700 13px Inter,sans-serif;opacity:.85}
-.pack:not(:disabled){animation:float 3.2s ease-in-out infinite}
+.pack:not(:disabled){animation:float 3.2s ease-in-out infinite;will-change:transform}
 .pack:disabled{filter:grayscale(.75) brightness(.85);cursor:default}
 .badge{position:absolute;top:20px;right:12px;background:var(--sun);color:#26131b;font:800 16px Inter,sans-serif;min-width:32px;height:32px;border-radius:16px;display:grid;place-items:center;z-index:1}
 .tear{animation:shake .5s,burst .45s .5s forwards}
@@ -104,7 +104,7 @@ button{font:inherit;color:inherit}
 @container (max-width:150px){.cf .rn{display:none}.cf{justify-content:flex-start;gap:8%}}
 .new,.cnt{position:absolute;top:3%;font:800 .8em Inter,sans-serif;padding:1% 5%;border-radius:999px;z-index:2}
 .new{left:3%;background:var(--sun);color:#26131b}.cnt{right:3%;background:rgba(38,19,27,.82);color:#fff}
-.foil::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 18%,rgba(255,60,190,.38) 34%,rgba(0,220,255,.38) 45%,rgba(255,240,0,.38) 56%,rgba(0,255,150,.32) 66%,transparent 82%);background-size:260% 260%;background-position:var(--mx,0%) var(--my,0%);mix-blend-mode:color-dodge;animation:holo 4.5s linear infinite;pointer-events:none;z-index:1}
+.foil::after{content:'';position:absolute;top:0;left:0;width:260%;height:260%;background:linear-gradient(115deg,transparent 18%,rgba(255,60,190,.38) 34%,rgba(0,220,255,.38) 45%,rgba(255,240,0,.38) 56%,rgba(0,255,150,.32) 66%,transparent 82%);transform:translate(calc(var(--mx,0%) * -.6154),calc(var(--my,0%) * -.6154));mix-blend-mode:color-dodge;animation:holoT 4.5s linear infinite;pointer-events:none;z-index:1;will-change:transform}
 .tilting .foil::after{animation:none}
 .ghost{aspect-ratio:5/7;border:3px dashed var(--line);border-radius:14px;display:grid;place-items:center;color:var(--muted);position:relative}
 .ghost b{font:800 34px Outfit,sans-serif;opacity:.6}.ghost span{position:absolute;bottom:8px;font-size:12px;font-weight:700}
@@ -251,8 +251,10 @@ textarea{resize:vertical}
 @keyframes shake{20%,60%{transform:rotate(-4deg)}40%,80%{transform:rotate(4deg)}}
 @keyframes burst{to{transform:scale(1.25);opacity:0;filter:brightness(2)}}
 @keyframes float{50%{transform:translateY(-8px) rotate(-1.5deg)}}
+@keyframes sheenT{0%{transform:translateX(-66.667%)}60%,100%{transform:translateX(0)}}
 @keyframes sheen{0%{background-position:150% 0}60%,100%{background-position:-50% 0}}
 @keyframes holo{to{background-position:100% 100%}}
+@keyframes holoT{from{transform:translate(0,0)}to{transform:translate(-61.54%,-61.54%)}}
 @keyframes deal{from{transform:translateY(30px) scale(.85);opacity:0}}
 @keyframes spin{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
@@ -295,7 +297,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0
 .hero .ghostb{background:rgba(255,255,255,.08);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .hero .odds div{border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:6px}
 .pack{background:linear-gradient(160deg,#2d2d38 0%,#16161c 60%,#0c0c10 100%);border-radius:18px;box-shadow:0 30px 50px -20px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.08);font-family:Outfit,sans-serif}
-.pack::after{background:linear-gradient(115deg,transparent 30%,rgba(255,120,170,.22) 42%,rgba(120,220,255,.22) 50%,rgba(255,240,140,.2) 58%,transparent 70%);background-size:300% 100%}
+.pack::after{background:linear-gradient(115deg,transparent 30%,rgba(255,120,170,.22) 42%,rgba(120,220,255,.22) 50%,rgba(255,240,140,.2) 58%,transparent 70%)}
 .crimp{height:10px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 3px,transparent 3px 6px)}
 .sunbig{background:var(--grad);border-radius:30%;box-shadow:0 0 0 8px rgba(255,61,90,.14),0 0 50px rgba(255,100,80,.55);transform:rotate(12deg)}
 .pk-top{font-weight:500;letter-spacing:.02em;opacity:.7}.pk-name{font-weight:700;letter-spacing:-.03em}
@@ -748,7 +750,9 @@ if(!me){if(!$('#slow'))v.innerHTML=`<section class="band empty"><div class="spin
 if(tab==='creer'&&$('#cform')){$('#mine').innerHTML=mineHTML();return}
 const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#view .bidf'))return;
 if(tab==='raretes'&&$('#rared')&&document.querySelectorAll('.rrow').length===cards.length){updRCount();return}
-v.innerHTML=V[tab]()}
+const h=V[tab](),k=vKey(h);if(k===lastVK&&tab===lastVT&&lastVEl&&v.firstElementChild===lastVEl)return;v.innerHTML=h;lastVK=k;lastVT=tab;lastVEl=v.firstElementChild}
+/* on ne reconstruit pas l’écran si seul un compte à rebours a changé : sinon les animations (booster, cartes) repartent de zéro et sautent */
+let lastVK='',lastVT='',lastVEl=null;const vKey=h=>h.replace(/(id="(?:next|banknext)"[^>]*>)[^<]*/g,'$1').replace(/(class="ttl[^"]*"[^>]*>)[^<]*/g,'$1');
 function go(t){if(!TABS.includes(t))return;if(t==='creer'&&!editor)t='booster';if(G&&G.duel&&!G.over){duelForfeit();G=null}if(modalFn)closeModal();tab=t;lock=false;try{history.replaceState(null,'','#'+t)}catch(e){}scrollTo(0,0);render()}
 function openModal(fn){modalFn=fn;$('#sheet').innerHTML=fn();$('#modal').hidden=false;document.body.classList.add('noscroll')}
 const refreshModal=()=>{if(modalFn)$('#sheet').innerHTML=modalFn()};
