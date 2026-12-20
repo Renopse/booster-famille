@@ -10,5 +10,5 @@ window.FB_CONFIG = {
 };
 window.FAMILLE = {
   code: "Roucaute",        // code famille demandé à la première connexion
-  admins: [Renaud]               // prénoms, ex. ["Mélo"] : qui peuvent régler les raretés et supprimer des cartes
+  admins: ["Renaud"]             // prénoms qui peuvent créer des cartes, régler les raretés et supprimer des cartes, ex. ["Renaud", "Mélo"]
 };
