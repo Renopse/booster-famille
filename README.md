@@ -5,7 +5,7 @@ Il tourne sur GitHub Pages ; les collections sont gardées dans Firebase (gratui
 
 ## Connexion des joueurs
 
-- Première visite : **prénom**, **code famille** et un **code à 4 chiffres** choisi par la personne.
+- Première visite : **prénom** et un **code à 4 chiffres** choisi par la personne.
 - Le téléphone ou l'ordinateur s'en souvient : on arrive directement dans le jeu ensuite.
 - Sur un autre appareil : prénom + code à 4 chiffres.
 - Code oublié : dans la console Firebase, Firestore, collection `comptes`, supprime le document du prénom.
@@ -19,7 +19,7 @@ Il tourne sur GitHub Pages ; les collections sont gardées dans Firebase (gratui
 4. Roue crantée **Paramètres du projet > Vos applications > icône Web `</>`** : donne un nom, ne coche pas Hosting, valide.
    Firebase affiche un bloc `firebaseConfig = { apiKey: ..., ... }`.
 5. Copie ces valeurs dans `config.js` (champs `apiKey`, `authDomain`, `projectId`, `storageBucket`, `messagingSenderId`, `appId`).
-6. Dans `config.js`, choisis le **code famille** et mets ton prénom dans `admins` (pour régler les raretés).
+6. Dans `config.js`, mets ton prénom dans `admins` (pour régler les raretés).
 7. Sur GitHub : **Settings > Pages > Source : Deploy from a branch**, branche `main`, dossier `/ (root)`.
    Le jeu sera à l'adresse `https://<ton-pseudo>.github.io/<nom-du-dépôt>/`.
 

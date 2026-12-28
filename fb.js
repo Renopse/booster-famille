@@ -1,5 +1,5 @@
 /* Connexion familiale + base de données Firebase pour Booster Famille.
-   Connexion : prénom + code à 4 chiffres (et code famille la première fois). L'appareil s'en souvient. */
+   Connexion : prénom + code à 4 chiffres. L'appareil s'en souvient. */
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, onSnapshot, runTransaction }
   from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
@@ -100,11 +100,10 @@ if (!CFG.apiKey || !CFG.projectId) {
     };
   }
   function askNew(id, nom) {
-    show(`<p>Bienvenue <b>${esc(nom)}</b> ! C’est ta première visite.</p><form id="gform" novalidate><label>Code famille<input id="gcode" autocomplete="off" autocapitalize="characters"></label><label>Choisis ton code à 4 chiffres<input id="gpin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password"></label><button class="btn big">Créer mon joueur</button></form><p class="small">Ton code te servira à te reconnecter sur un autre téléphone ou ordinateur.</p><button type="button" class="link" data-back>Changer de prénom</button>`);
+    show(`<p>Bienvenue <b>${esc(nom)}</b> ! C’est ta première visite.</p><form id="gform" novalidate><label>Choisis ton code à 4 chiffres<input id="gpin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password"></label><button class="btn big">Créer mon joueur</button></form><p class="small">Ton code te servira à te reconnecter sur un autre téléphone ou ordinateur.</p><button type="button" class="link" data-back>Changer de prénom</button>`);
     gate.querySelector('[data-back]').onclick = () => askName();
     gate.querySelector('form').onsubmit = async e => {
-      e.preventDefault(); const code = gate.querySelector('#gcode').value, pin = gate.querySelector('#gpin').value.trim();
-      if (fold(code) !== fold(FAM.code)) return msg('Ce n’est pas le code famille.');
+      e.preventDefault(); const pin = gate.querySelector('#gpin').value.trim();
       if (!/^\d{4}$/.test(pin)) return msg('Choisis un code de 4 chiffres.');
       busy(true);
       try {
