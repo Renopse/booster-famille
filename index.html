@@ -94,6 +94,8 @@ button{font:inherit;color:inherit}
 .funcop{text-align:center}.funcop h2{font-size:30px;margin:6px 0 10px;letter-spacing:.02em}.funcop .fine{background:rgba(255,43,214,.12);border:1px solid rgba(255,43,214,.45);border-radius:14px;padding:10px 12px}
 .siren{display:flex;justify-content:center;gap:6px;margin:4px auto 2px}.siren i{width:46px;height:30px;border-radius:24px 24px 6px 6px;background:#ff2b4f;box-shadow:0 0 24px 6px rgba(255,43,79,.7);animation:siren .5s steps(1) infinite}.siren i+i{background:#2b7bff;box-shadow:0 0 24px 6px rgba(43,123,255,.7);animation-delay:.25s}
 @keyframes siren{50%{opacity:.25;box-shadow:none}}
+.rank .dp{font-style:normal;font-weight:800;color:#ffd34d;margin-left:8px;font-size:13px}
+.dprize{list-style:none;padding:0;margin:14px auto;max-width:360px;text-align:left}.dprize li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);margin-bottom:6px}.dprize b{flex:1}.dprize em{font-style:normal;font-weight:800;color:#ffd34d}
 .pulls{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:940px;margin:18px auto 6px}
 .flip{width:calc((100% - 24px)/3);max-width:172px;aspect-ratio:5/7;perspective:900px;background:none;border:0;padding:0;cursor:pointer;animation:deal .45s var(--d) backwards}
 @media(min-width:760px){.flip{width:calc((100% - 48px)/5)}}
@@ -624,8 +626,8 @@ body:not(.can-create) [data-tab=creer],body:not(.can-create) .fab{display:none!i
 <button class="fab" data-act="fb" aria-label="Parler à Claude" title="Parler à Claude (bug, idée…)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button>
 <div id="toast" role="status"></div>
 <button id="bpop" data-act="badges" aria-live="polite"></button>
-<script src="config.js?v=20261228j"></script>
-<script type="module" src="fb.js?v=20261228j"></script>
+<script src="config.js?v=20261228k"></script>
+<script type="module" src="fb.js?v=20261228k"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -810,14 +812,27 @@ const playsLeft=k=>{const p=me.plays&&me.plays.day===today()?me.plays:{};return 
 function usePlay(k){const t=today();if(!me.plays||me.plays.day!==t)me.plays={day:t};me.plays[k]=(+me.plays[k]||0)+1;saveMe()}
 const okScore=s=>s&&typeof s.v==='number'&&isFinite(s.v);
 function better(g,a,b){if(!okScore(b))return true;if(!okScore(a))return false;const at=+a.t||0,bt=+b.t||0;return g.low?(a.v<b.v||(a.v===b.v&&at<bt)):(a.v>b.v||(a.v===b.v&&at<bt))}
-function record(k,lv,v,t){const g=gm(k),key=k+'-'+lv,cur=(me.best||{})[key],n={v,t:Math.round(t),at:Date.now()};if(better(g,n,cur)){me.best=Object.assign({},me.best,{[key]:n});saveMe();return true}return false}
+/* classement du jour : chaque joueur garde son meilleur score de la journée ; à la fin de la journée, 1er +50, 2e +25 */
+const DPRIZE=[50,25],dayAge=d=>{const[y,m,j]=String(d).split('-').map(Number);return(new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())-new Date(y,m-1,j))/864e5};
+function dayRec(k,lv,v,t){const g=gm(k),d=today(),key=k+'-'+lv,days=Object.assign({},me.days||{});for(const x of Object.keys(days))if(!(dayAge(x)<7))delete days[x];
+ const cur=Object.assign({},days[d]||{}),n={v,t:Math.round(t)};if(better(g,n,cur[key])){cur[key]=n;days[d]=cur;me.days=days;saveMe()}}
+function dayRows(key,d){const g=gm(key.split('-')[0]);return Object.entries(players).map(([id,p])=>({id,s:p&&p.days&&p.days[d]&&p.days[d][key]})).filter(r=>okScore(r.s)).sort((a,b)=>better(g,a.s,b.s)?-1:better(g,b.s,a.s)?1:0)}
+function dayPrizes(){if(!me||!me.days)return;const paid=Array.isArray(me.dpaid)?me.dpaid:[],won=[];let tot=0;
+ for(const d of Object.keys(me.days)){const age=dayAge(d);if(!(age>=1&&age<6)||paid.includes(d))continue;
+  for(const key of Object.keys(me.days[d]||{})){if(!gm(key.split('-')[0]))continue;const i=dayRows(key,d).findIndex(r=>r.id===uid);if(i>=0&&i<DPRIZE.length){tot+=DPRIZE[i];won.push({key,i,d})}}paid.push(d)}
+ if(paid.length===(me.dpaid||[]).length)return;me.dpaid=paid.slice(-12);if(tot){me.coins+=tot;bump('dprize',won.length)}saveMe();renderTop();if(tot)setTimeout(()=>{if(!modalFn)openModal(()=>dayPrizeHTML(won,tot))},400)}
+function dayPrizeHTML(won,tot){const nm=key=>{const[k,l]=key.split('-'),g=gm(k);return g.n+(g.levels.length>1?' · '+LVN[l]:'')};
+ return `<div class="center"><h2>Classement du jour</h2><p>Résultats de ta dernière journée de jeu :</p><ul class="dprize">${won.map(w=>`<li><span class="pos p${w.i+1}">${w.i+1}</span><b>${esc(nm(w.key))}</b><em>+${DPRIZE[w.i]}</em></li>`).join('')}</ul><p class="lead"><b>+${tot} pièces</b> pour toi !</p><button class="btn big" data-act="close">Merci !</button></div>`}
+function record(k,lv,v,t){dayRec(k,lv,v,t);const g=gm(k),key=k+'-'+lv,cur=(me.best||{})[key],n={v,t:Math.round(t),at:Date.now()};if(better(g,n,cur)){me.best=Object.assign({},me.best,{[key]:n});saveMe();return true}return false}
 const mmss=s=>{s=Math.max(0,Math.round(+s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function fmt(k,lv,s){if(k==='fquiz')return `${s.v} / 10 · ${mmss(s.t)}`;if(k==='quiz')return `${s.v} / ${(QZ[lv]||QZ.u)[0]} · ${mmss(s.t)}`;if(k==='mines'||k==='sudoku'||k==='suguru')return mmss(s.v);return `${s.v} coups · ${mmss(s.t)}`}
-let rankG='memory',rankL='f';
-function rankHTML(all){const g=gm(rankG);if(!g.levels.includes(rankL))rankL=g.levels[0];const key=rankG+'-'+rankL;const rows=Object.entries(players).map(([id,p])=>({id,s:p&&p.best&&p.best[key]})).filter(r=>okScore(r.s)).sort((a,b)=>better(g,a.s,b.s)?-1:better(g,b.s,a.s)?1:0);
+let rankG='memory',rankL='f',rankD=1;
+function rankHTML(all){const g=gm(rankG);if(!g.levels.includes(rankL))rankL=g.levels[0];const key=rankG+'-'+rankL;const rows=rankD?dayRows(key,today()):Object.entries(players).map(([id,p])=>({id,s:p&&p.best&&p.best[key]})).filter(r=>okScore(r.s)).sort((a,b)=>better(g,a.s,b.s)?-1:better(g,b.s,a.s)?1:0);
  return `${all?`<div class="chips">${GAMES.map(x=>`<button class="chip ${rankG===x.k?'on':''}" data-act="rankg" data-k="${x.k}">${x.n}</button>`).join('')}</div>`:''}
+<div class="seg left"><button class="${rankD?'on':''}" data-act="rankd" data-k="1">Aujourd’hui</button><button class="${rankD?'':'on'}" data-act="rankd" data-k="0">Records</button></div>
 ${g.levels.length>1?`<div class="seg left">${g.levels.map(l=>`<button class="${rankL===l?'on':''}" data-act="rankl" data-k="${l}">${LVN[l]}</button>`).join('')}</div>`:''}
-${rows.length?`<ol class="rank">${rows.map((r,i)=>`<li class="${r.id===uid?'me':''}"><span class="pos p${i+1}">${i+1}</span><b>${esc(name(r.id))}</b><span>${fmt(rankG,rankL,r.s)}</span></li>`).join('')}</ol>`:'<p class="none">Pas encore de score à ce niveau. À toi de jouer !</p>'}`}
+${rankD?`<p class="small">À minuit : 1er <b>+${DPRIZE[0]}</b> pièces, 2e <b>+${DPRIZE[1]}</b> pièces.</p>`:''}
+${rows.length?`<ol class="rank">${rows.map((r,i)=>`<li class="${r.id===uid?'me':''}"><span class="pos p${i+1}">${i+1}</span><b>${esc(name(r.id))}</b><span>${fmt(rankG,rankL,r.s)}</span>${rankD&&i<DPRIZE.length?`<em class="dp">+${DPRIZE[i]}</em>`:''}</li>`).join('')}</ol>`:`<p class="none">${rankD?'Personne n’a encore joué aujourd’hui à ce niveau. À toi de prendre la tête !':'Pas encore de score à ce niveau. À toi de jouer !'}</p>`}`}
 V.jeux=()=>{const left=gLeft();return `<section class="band"><div class="head"><h1>Mini-jeux</h1>
 <div class="prog"><div class="bar"><i style="width:${(CAP-left)/CAP*100}%"></i></div><span>${CAP-left} / ${CAP} pièces gagnées aujourd’hui</span></div></div>
 <div class="games">${GAMES.map(g=>{const pl=playsLeft(g.k);return `<div class="gcard g-${g.k}" data-act="gameinfo" data-g="${g.k}"><span class="gico">${g.ico}</span><button class="gtop" data-act="gameinfo" data-g="${g.k}" aria-label="Classement ${g.n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Classement</button><b>${g.n}</b><em>${pl?pl+' partie'+(pl>1?'s':'')+' restante'+(pl>1?'s':''):'Reviens demain'}</em>
@@ -928,7 +943,7 @@ function drawGame(){if(!G)return;const g=gm(G.k),top=`<div class="ghead">${G.due
  $('#view').innerHTML=`<section class="band game ${G.k==='freecell'?'wide':''}">${h}</section>`;const w=$('.win')||(G.k==='quiz'&&G.ans&&$('[data-act=quiznext]'));if(w&&!reduce)w.scrollIntoView({behavior:'smooth',block:'center'});const fi=G.k==='fquiz'&&G.ans!=null&&$('[data-act=fqnext]');if(fi)fi.scrollIntoView({block:'nearest'})}
 function gameClick(a,b){
  if(a==='bankbuy')return bankBuy(b.dataset.id);
- if(a==='rankg'||a==='rankl'){if(a==='rankg')rankG=b.dataset.k;else rankL=b.dataset.k;if(modalFn)refreshModal();return}
+ if(a==='rankg'||a==='rankl'||a==='rankd'){if(a==='rankg')rankG=b.dataset.k;else if(a==='rankd')rankD=+b.dataset.k;else rankL=b.dataset.k;if(modalFn)refreshModal();return}
  if(a==='gameinfo'){const k=b.dataset.g;if(gm(k))openModal(()=>gameInfoHTML(k));return}
  if(a==='torank'){const k=G?G.k:rankG;if(G)rankL=G.lv;go('jeux');openModal(()=>gameInfoHTML(k));return}
  if(a==='profile')return openModal(profileHTML);if(a==='logout'&&window.FB)return window.FB.logout();
@@ -1155,7 +1170,7 @@ for(const l of market.filter(l=>!isAuc(l)&&l.seller===uid&&l.status==='sold'&&!d
  if(!await locked(ref,async d=>{if(d.status!=='sold')return;const p=Math.max(1,parseInt(d.price)||1);me.coins+=p;bump('sold');await saveMe();await ref.delete();const c=cardById(d.cardId);toast(name(d.buyer)+' a acheté « '+(c?c.title:'une carte')+' » : +'+p+' pièces')},true))done.delete(l.id)}
 for(const t of trades.filter(t=>t.from===uid&&(t.status==='accepted'||t.status==='declined')&&!done.has(t.id))){done.add(t.id);const ref=db.doc('trades/'+t.id);
  if(!await locked(ref,async d=>{const ok=d.status==='accepted';if(!ok&&d.status!=='declined')return;((ok?d.want:d.give)||[]).forEach(x=>addC(x.id,!!x.f,1));if(ok)bump('trades');await saveMe();await ref.delete();toast(ok?name(d.to)+' a accepté ton échange !':name(d.to)+' a refusé ton échange, tes cartes sont revenues.')},true))done.delete(t.id)}
-await aucClaims();await duelClaims();
+await aucClaims();await duelClaims();dayPrizes();
 }finally{busy=false;render()}}
 async function shrink(file,max,qual){let img;try{img=await createImageBitmap(file)}catch(e){img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=URL.createObjectURL(file)})}
 const s=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*s);cv.height=Math.round(img.height*s);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);return new Promise(r=>cv.toBlob(r,'image/jpeg',qual))}
