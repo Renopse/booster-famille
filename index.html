@@ -91,6 +91,9 @@ button{font:inherit;color:inherit}
 .lbox{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:12px;cursor:zoom-out;animation:lbin .2s ease-out}
 .lbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 @keyframes lbin{from{opacity:0}}
+.funcop{text-align:center}.funcop h2{font-size:30px;margin:6px 0 10px;letter-spacing:.02em}.funcop .fine{background:rgba(255,43,214,.12);border:1px solid rgba(255,43,214,.45);border-radius:14px;padding:10px 12px}
+.siren{display:flex;justify-content:center;gap:6px;margin:4px auto 2px}.siren i{width:46px;height:30px;border-radius:24px 24px 6px 6px;background:#ff2b4f;box-shadow:0 0 24px 6px rgba(255,43,79,.7);animation:siren .5s steps(1) infinite}.siren i+i{background:#2b7bff;box-shadow:0 0 24px 6px rgba(43,123,255,.7);animation-delay:.25s}
+@keyframes siren{50%{opacity:.25;box-shadow:none}}
 .pulls{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:940px;margin:18px auto 6px}
 .flip{width:calc((100% - 24px)/3);max-width:172px;aspect-ratio:5/7;perspective:900px;background:none;border:0;padding:0;cursor:pointer;animation:deal .45s var(--d) backwards}
 @media(min-width:760px){.flip{width:calc((100% - 48px)/5)}}
@@ -621,8 +624,8 @@ body:not(.can-create) [data-tab=creer],body:not(.can-create) .fab{display:none!i
 <button class="fab" data-act="fb" aria-label="Parler à Claude" title="Parler à Claude (bug, idée…)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button>
 <div id="toast" role="status"></div>
 <button id="bpop" data-act="badges" aria-live="polite"></button>
-<script src="config.js?v=20261228i"></script>
-<script type="module" src="fb.js?v=20261228i"></script>
+<script src="config.js?v=20261228j"></script>
+<script type="module" src="fb.js?v=20261228j"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -1244,6 +1247,17 @@ const dLabel=d=>DGAMES[d.g]?DGAMES[d.g].n+(d.g==='memory'?' · '+MEM[d.lv]+' pai
 const dFmt=(d,s)=>!s?'—':s.ff?'abandon':d.g==='fquiz'?`${s.v} / ${Array.isArray(d.qs)?d.qs.length:10} · ${mmss(s.t)}`:`${s.v} coups · ${mmss(s.t)}`;
 const duelsToday=()=>me&&me.dday===today()?(+me.dn||0):0;
 const dur=ms=>{ms=Math.max(0,ms);if(ms<60e3)return Math.ceil(ms/1000)+' s';const m=Math.ceil(ms/60e3);if(m<60)return m+' min';const h=Math.floor(m/60);if(h<24)return h+' h '+String(m%60).padStart(2,'0');return Math.floor(h/24)+' j '+(h%24)+' h'};
+/* police du fun : des duels en boucle entre les deux mêmes joueurs, avec des victoires partagées, ne rapportent plus rien */
+const FUN={n:4,h:24};
+function funCop(x,op){const now=Date.now(),pair=d=>(d.from===uid&&d.to===op)||(d.from===op&&d.to===uid),rec=duels.filter(d=>d.status==='done'&&pair(d)&&now-(+d.end||0)<FUN.h*3600e3);if(!rec.some(d=>d.id===x.id))rec.push(x);
+ if(rec.length<FUN.n||!rec.some(d=>d.w===uid)||!rec.some(d=>d.w===op))return null;const seen=me.ftax||[];
+ const prev=duels.filter(d=>d.id!==x.id&&d.status==='done'&&pair(d)&&d.w===uid&&d.paid&&d.paid[uid]&&now-(+d.end||0)<2*FUN.h*3600e3&&!seen.includes(d.id));
+ return{tax:x.stake*(DMULT-1),back:prev.reduce((t,d)=>t+d.stake*(DMULT-1),0),ids:prev.map(d=>d.id),n:rec.length}}
+function funHTML(op,c){const tot=c.tax+c.back;return `<div class="funcop"><div class="siren" aria-hidden="true"><i></i><i></i></div><h2>Police du fun !</h2>
+<p><b>Halte-là !</b> ${pl(c.n,'duel')} contre ${esc(name(op))} en moins de 24 h, et chacun gagne à son tour… Ça sent l’arrangement entre copains.</p>
+<p class="fine">Amende : <b>${tot} pièces</b> confisquées${c.back?` (dont ${c.back} de gains déjà empochés)`:''}. Ta mise t’est rendue, et cette victoire ne compte pas au classement.</p>
+<p class="small">Les duels, c’est pour se mettre une vraie raclée, pas pour imprimer des pièces. Circulez !</p>
+<div class="row center"><button class="btn big" data-act="close">Pardon, monsieur l’agent</button></div></div>`}
 function dResult(d){if(!d.a||!d.b)return null;if(d.b.ff)return d.from;const g=gm(d.g),A={v:d.a.v,t:d.a.t},B={v:d.b.v,t:d.b.t};if(better(g,A,B))return d.from;if(better(g,B,A))return d.to;return'draw'}
 const memPics=np=>{const r0=cards.filter(imgReady),r1=r0.filter(c=>MONT[c.id]===0),r=r1.length>=np?r1:r0.filter(c=>MONT[c.id]!==1);return shuffle(r.length>=np?r:cards.filter(hasImg)).slice(0,np)};
 const dIncoming=()=>duels.filter(d=>d.to===uid&&d.status==='open');
@@ -1326,8 +1340,9 @@ async function duelClaims(){const now=Date.now();
    if(act==='abandonA'){if(x.status!=='setup')return;await ref.delete();toast('Ton duel contre '+name(x.to)+' n’a pas été terminé : mise perdue.')}
    else if(act==='abandonB'){if(x.status!=='playing')return;await ref.update({b:{ff:1,v:0,t:0},status:'done',w:x.from,end:Date.now()})}
    else if(act==='expire'||act==='refund'){if(x.status!==(act==='expire'?'open':'declined'))return;me.coins+=x.stake;await saveMe();await ref.delete();toast(act==='expire'?name(x.to)+' n’a pas relevé ton défi : '+x.stake+' pièces rendues.':name(x.to)+' a refusé ton duel : '+x.stake+' pièces rendues.')}
-   else if(act==='pay'){if(x.status!=='done'||(x.paid&&x.paid[uid]))return;const w=x.w,gain=w===uid?x.stake*DMULT:w==='draw'?dDraw(x):0;me.coins+=gain;bump(w===uid?'dw':w==='draw'?'dd':'dl');if(w===uid)bump('dw_'+x.g);bump('dnet',gain-x.stake);await saveMe();await ref.update({paid:Object.assign({},x.paid,{[uid]:1})});
-    const live=G&&G.duel&&G.duel.id===d.id;const op=x.from===uid?x.to:x.from;if(!live)toast('Duel contre '+name(op)+' : '+(w===uid?'victoire ! +'+gain+' pièces':w==='draw'?'égalité, +'+gain+' pièces':'défaite.'))}
+   else if(act==='pay'){if(x.status!=='done'||(x.paid&&x.paid[uid]))return;const w=x.w,op0=x.from===uid?x.to:x.from,cop=w===uid?funCop(x,op0):null,gain=cop?x.stake:w===uid?x.stake*DMULT:w==='draw'?dDraw(x):0;me.coins+=gain;
+    if(cop){me.coins=Math.max(0,me.coins-cop.back);me.ftax=[...(me.ftax||[]),...cop.ids,x.id].slice(-80);bump('fun');setTimeout(()=>openModal(()=>funHTML(op0,cop)),G&&G.duel&&G.duel.id===d.id?1600:300)}else{bump(w===uid?'dw':w==='draw'?'dd':'dl');if(w===uid)bump('dw_'+x.g);bump('dnet',gain-x.stake)}await saveMe();await ref.update({paid:Object.assign({},x.paid,{[uid]:1})});
+    const live=G&&G.duel&&G.duel.id===d.id;const op=x.from===uid?x.to:x.from;if(!live&&!cop)toast('Duel contre '+name(op)+' : '+(w===uid?'victoire ! +'+gain+' pièces':w==='draw'?'égalité, +'+gain+' pièces':'défaite.'))}
    else if(act==='purge'){if(x.status==='done')await ref.delete()}},true);
   if(!ok)done.delete(key)}}
 
