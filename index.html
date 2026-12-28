@@ -590,6 +590,12 @@ body:not(.can-create) [data-tab=creer],body:not(.can-create) .fab{display:none!i
 @keyframes dwig{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-2px) rotate(-2deg)}75%{transform:translateX(2px) rotate(2deg)}}
 @keyframes dpulse{50%{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18),0 0 22px #ff2bd6}}
 @media(max-width:600px){.dbar{right:3px}.dbar .dtrack{width:12px}.dbar .dmark span{font-size:10px}}
+/* fenêtres : la croix reste toujours visible, jamais sous une barre en haut */
+.modal{padding-top:max(64px,calc(env(safe-area-inset-top) + 56px))}
+.modal .sheet{display:flex;flex-direction:column;overflow:hidden;padding:0;max-height:calc(100vh - 72px);max-height:calc(100dvh - max(64px,calc(env(safe-area-inset-top) + 56px)))}
+#sheet{overflow:auto;overscroll-behavior:contain;min-height:0;flex:1 1 auto;padding:22px 20px 30px;padding-top:52px}
+.modal .sheet>.x{top:8px;right:8px;width:44px;height:44px;border-radius:50%;background:rgba(20,18,30,.85);color:#fff;border:1px solid rgba(255,255,255,.18);font-size:26px;line-height:1;display:grid;place-items:center;z-index:5;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.lbox{padding-top:max(64px,calc(env(safe-area-inset-top) + 56px))}
 </style>
 </head>
 <body>
@@ -615,8 +621,8 @@ body:not(.can-create) [data-tab=creer],body:not(.can-create) .fab{display:none!i
 <button class="fab" data-act="fb" aria-label="Parler à Claude" title="Parler à Claude (bug, idée…)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button>
 <div id="toast" role="status"></div>
 <button id="bpop" data-act="badges" aria-live="polite"></button>
-<script src="config.js?v=20261228b"></script>
-<script type="module" src="fb.js?v=20261228b"></script>
+<script src="config.js?v=20261228c"></script>
+<script type="module" src="fb.js?v=20261228c"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
