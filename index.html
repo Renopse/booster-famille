@@ -621,8 +621,8 @@ body:not(.can-create) [data-tab=creer],body:not(.can-create) .fab{display:none!i
 <button class="fab" data-act="fb" aria-label="Parler à Claude" title="Parler à Claude (bug, idée…)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button>
 <div id="toast" role="status"></div>
 <button id="bpop" data-act="badges" aria-live="polite"></button>
-<script src="config.js?v=20261228c"></script>
-<script type="module" src="fb.js?v=20261228c"></script>
+<script src="config.js?v=20261228d"></script>
+<script type="module" src="fb.js?v=20261228d"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -710,13 +710,13 @@ const list=colList(),nf=colFilterCount(),scope=[fam!=='all'?'Souvenirs de '+esc(
 return `<section class="band"><div class="head"><h1>Ma collection</h1><div class="prog"><div class="bar"><i style="width:${tot?own/tot*100:0}%"></i></div><span>${scope?scope+' · ':''}${own} / ${tot} cartes · ${pl(fo,'brillante')}<span id="packprog">${packTotal&&packDone<packTotal?' · photos '+Math.round(packDone/packTotal*100)+' %':''}</span></span></div><div class="colacts"><button class="btn ghostb" data-act="tab" data-tab="creer">Ajouter un souvenir</button>${dupPlan().n?`<button class="link quiet" data-act="selldups">Mettre mes doubles aux enchères (${dupPlan().n})</button>`:''}<button class="link quiet" data-act="badges">Mes badges · ${badgeCount()} / ${BADGES.length}</button>${editor?'<button class="link quiet" data-act="tab" data-tab="raretes">Modifier les raretés</button>':''}</div></div>
 <div class="cfbar"><button class="fbtn ${nf?'on':''}" data-act="cfopen" aria-label="Filtres${nf?' ('+nf+' actifs)':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtres${nf?`<em>${nf}</em>`:''}</button><div class="cfpills">${activePills()}</div><span class="cfn">${pl(list.length,'carte')}</span></div>
 ${list.length?`<div class="grid">${list.slice(0,colMax).map(c=>{const n=qty(c.id,0)+qty(c.id,1);return `<button class="slot" data-act="detail" data-id="${esc(c.id)}" ${n&&(c.full||c.story)?`title="${esc(c.full||c.story)}"`:''} aria-label="${n?esc(c.title):'Carte pas encore trouvée'}">${n?cardHTML(c,{foil:qty(c.id,1)>0,count:n}):ghostHTML(c)}</button>`}).join('')}</div>${list.length>colMax?`<div class="center"><button class="btn ghostb" data-act="colmore">Afficher plus de cartes (${list.length-colMax} restantes)</button></div>`:''}`:`<div class="none center"><p>${!cards.length?'Aucune carte dans le jeu : commence par en créer une.':cShow==='own'&&!own?'Tu n’as pas encore de carte ici. Ouvre des boosters pour commencer ta collection !':'Aucune carte ne correspond à ces filtres.'}</p>${cards.length&&nf?'<button class="btn ghostb" data-act="cfreset">Effacer les filtres</button>':''}</div>`}</section>`},
-marche(){const open=market.filter(l=>l.status==='open'&&cardById(l.cardId)&&!aEnded(l)),auc=open.filter(isAuc).sort((a,b)=>(+a.end)-(+b.end)),fixed=open.filter(l=>!isAuc(l)),others=auc.filter(l=>l.seller!==uid),mine=auc.filter(l=>l.seller===uid),lead=others.filter(l=>l.bidder===uid).length;
+marche(){const open=market.filter(l=>l.status==='open'&&cardById(l.cardId)&&!aEnded(l)),auc=open.filter(isAuc).sort((a,b)=>(+b.at||0)-(+a.at||0)),fixed=open.filter(l=>!isAuc(l)),others=auc.filter(l=>l.seller!==uid),mine=auc.filter(l=>l.seller===uid),lead=others.filter(l=>l.bidder===uid).length;
 return `<section class="band"><div class="head"><h1>Le marché</h1></div>
 ${shopHTML()}
 ${bankHTML()}
-<div class="mbox"><h2>Enchères de la famille${lead?` <span class="atag">tu mènes sur ${lead}</span>`:''}</h2>${others.length?`<div class="list">${others.map(aucItem).join('')}</div>`:'<p class="none">Aucune enchère en cours pour le moment.</p>'}</div>
+<div class="mbox"><h2>Enchères de la famille${lead?` <span class="atag">tu mènes sur ${lead}</span>`:''}</h2>${others.length?mPage(others.map(aucItem),'o'):'<p class="none">Aucune enchère en cours pour le moment.</p>'}</div>
 ${fixed.filter(l=>l.seller!==uid).length?`<div class="mbox"><h2>Anciennes ventes à prix fixe</h2><div class="list">${fixed.filter(l=>l.seller!==uid).map(l=>lst(l,true)).join('')}</div></div>`:''}
-<div class="mbox"><h2>Mes ventes</h2>${mine.length||fixed.some(l=>l.seller===uid)?`<div class="list">${mine.map(aucItem).join('')}${fixed.filter(l=>l.seller===uid).map(l=>lst(l,false)).join('')}</div>`:'<p class="none">Tu n’as rien aux enchères. Touche une carte de ta collection pour la mettre en vente.</p>'}</div></section>`},
+<div class="mbox"><h2>Mes ventes</h2>${mine.length||fixed.some(l=>l.seller===uid)?mPage([...mine.map(aucItem),...fixed.filter(l=>l.seller===uid).map(l=>lst(l,false))],'m'):'<p class="none">Tu n’as rien aux enchères. Touche une carte de ta collection pour la mettre en vente.</p>'}</div></section>`},
 echanges(){const inc=trades.filter(t=>t.to===uid&&t.status==='pending'),out=trades.filter(t=>t.from===uid&&t.status==='pending'),fr=Object.keys(players).filter(i=>i!==uid);
 return `<section class="band"><div class="head"><h1>Échanges</h1></div>
 ${fr.length?'<button class="btn big" data-act="newtrade">Proposer un échange</button>':'<div class="mbox"><p class="none">Partage cette page avec ta famille : dès qu’un proche l’ouvre, tu peux échanger avec lui.</p></div>'}
@@ -1096,6 +1096,7 @@ function coinFly(btn,n){const from=document.getElementById('coins'),to=document.
  const pill=from.closest('.pill,button,span');if(pill)pill.animate([{transform:'scale(1)'},{transform:'scale(.88)'},{transform:'scale(1)'}],{duration:300});
  setTimeout(()=>{const b2=document.querySelector('[data-act=buypack]')||btn;b2.animate([{boxShadow:'0 0 0 0 rgba(255,214,90,.9)'},{boxShadow:'0 0 0 14px rgba(255,214,90,0)'}],{duration:450});
   const t=to&&(to.closest('.pill,button,span')||to);if(t)t.animate([{transform:'scale(1)'},{transform:'scale(1.35)',filter:'drop-shadow(0 0 10px #fff200)'},{transform:'scale(1)'}],{duration:480,easing:'cubic-bezier(.3,1.6,.5,1)'})},last-80)}
+const MPG=10,mPg={o:0,m:0},mPage=(items,k)=>{const n=Math.max(1,Math.ceil(items.length/MPG));mPg[k]=Math.min(Math.max(0,mPg[k]||0),n-1);const pg=n>1?`<div class="pager"><button class="dbtn" data-act="mpage" data-k="${k}" data-d="-1" ${mPg[k]?'':'disabled'} aria-label="Page précédente">‹</button><span>Page ${mPg[k]+1} / ${n} · ${items.length}</span><button class="dbtn" data-act="mpage" data-k="${k}" data-d="1" ${mPg[k]<n-1?'':'disabled'} aria-label="Page suivante">›</button></div>`:'';return `<span id="mp-${k}"></span>${pg}<div class="list">${items.slice(mPg[k]*MPG,mPg[k]*MPG+MPG).join('')}</div>${n>1?pg:''}`};
 let revPulls=[],revK=1,pkT=0,revBuild=null,revSaved=null;
 const GIFTS=window.FB_CONFIG?{}:{BOOST48:{b:48},TEST40:{b:40,c:10000}};
 let xferCode='';
@@ -1193,7 +1194,7 @@ case'endreveal':lock=false;revSaved=null;render();break;case'buypack':if(b.datas
 case'detail':openDetail(id,b.closest('.grid')?colList().map(c=>c.id):b.closest('.bankgrid')?bankOffers().map(c=>c.id):b.closest('.recap')?[...document.querySelectorAll('.recap [data-id]')].map(x=>x.dataset.id):[id],+b.dataset.f||0);break;
 case'dnav':navDetail(+b.dataset.d);break;case'ver':modalFoil=+b.dataset.f;refreshModal();break;
 case'banksell':bankSell(id,+b.dataset.f);break;case'delcard':delCard(id);break;case'close':closeModal();break;
-case'buy':buy(id);break;case'unlist':unlist(id);break;
+case'buy':buy(id);break;case'mpage':{mPg[b.dataset.k]=(mPg[b.dataset.k]||0)+(+b.dataset.d);render();const h=document.getElementById('mp-'+b.dataset.k);if(h)h.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'})}break;case'unlist':unlist(id);break;
 case'newtrade':comp={to:null,give:[],want:[],first:id&&qty(id,+b.dataset.f)?id+':'+(+b.dataset.f):null};openModal(compHTML);break;case'pickfriend':comp.to=id;autoTrade();if(comp.first&&!comp.give.includes(comp.first))comp.give.unshift(comp.first);refreshModal();break;case'autotrade':autoTrade();refreshModal();break;case'cleartrade':comp.give=[];comp.want=[];refreshModal();break;
 case'xfer':xferCode=xferMake();refreshModal();copyTxt(xferCode).then(ok=>toast(ok?'Code copié ! Colle-le dans la nouvelle version.':'Sélectionne le code et copie-le.'));break;case'pkpage':{const u=pkUI(b.dataset.k);u.p+=+b.dataset.d;refreshModal();const h=$('#sheet [data-act=pkpage][data-k='+b.dataset.k+']');if(h)h.closest('.pager').scrollIntoView({block:'nearest'});break}case'pick':togglePick(b.dataset.k,b.dataset.key,+b.dataset.max);break;case'sendtrade':sendTrade();break;
 case'accept':accept(id);break;case'decline':decline(id);break;case'cancel':cancelT(id);break;
