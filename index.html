@@ -621,8 +621,8 @@ body:not(.can-create) [data-tab=creer],body:not(.can-create) .fab{display:none!i
 <button class="fab" data-act="fb" aria-label="Parler à Claude" title="Parler à Claude (bug, idée…)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button>
 <div id="toast" role="status"></div>
 <button id="bpop" data-act="badges" aria-live="polite"></button>
-<script src="config.js?v=20261228h"></script>
-<script type="module" src="fb.js?v=20261228h"></script>
+<script src="config.js?v=20261228i"></script>
+<script type="module" src="fb.js?v=20261228i"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -851,9 +851,15 @@ function startGame(k,lv){const gg=gm(k);if(!gg)return;if(!gg.levels.includes(lv)
  else if(k==='fquiz'){G=Object.assign(base,{i:0,score:0,ans:null,qs:fqDeal()})}
  drawGame()}
 /* sudoku */
-function sdkNew(holes){const g=Array(81).fill(0);const okv=(i,v)=>{const r=i/9|0,c=i%9,br=r-r%3,bc=c-c%3;for(let t=0;t<9;t++){if(g[r*9+t]===v||g[t*9+c]===v||g[(br+(t/3|0))*9+bc+t%3]===v)return false}return true};
+/* compte les solutions d'une grille (s'arrête à lim) : sert à garantir une solution unique */
+const sdkCount=(g,lim)=>{const R=Array(9).fill(0),C=Array(9).fill(0),B=Array(9).fill(0),b=g.slice();
+ for(let i=0;i<81;i++)if(b[i]){const m=1<<b[i],r=i/9|0,c=i%9,k=(r/3|0)*3+(c/3|0);if((R[r]|C[c]|B[k])&m)return 0;R[r]|=m;C[c]|=m;B[k]|=m}
+ let n=0;const rec=()=>{let bi=-1,bm=0,bc=10;for(let i=0;i<81;i++)if(!b[i]){const r=i/9|0,c=i%9,m=~(R[r]|C[c]|B[(r/3|0)*3+(c/3|0)])&1022;let x=m,q=0;while(x){x&=x-1;q++}if(q<bc){bc=q;bi=i;bm=m;if(!q)return}}
+  if(bi<0){n++;return}const r=bi/9|0,c=bi%9,k=(r/3|0)*3+(c/3|0);for(let v=1;v<=9;v++){const m=1<<v;if(!(bm&m))continue;b[bi]=v;R[r]|=m;C[c]|=m;B[k]|=m;rec();b[bi]=0;R[r]^=m;C[c]^=m;B[k]^=m;if(n>=lim)return}};rec();return n};
+function sdkNew(holes){for(let a=0;a<40;a++){const g=sdkTry(holes);if(g.filter(v=>!v).length>=holes||a===39){G.given=g.map(v=>v>0);G.g=g;G.sel=-1;G.notes=g.map(()=>[]);G.noteMode=false;return}}}
+function sdkTry(holes){const g=Array(81).fill(0);const okv=(i,v)=>{const r=i/9|0,c=i%9,br=r-r%3,bc=c-c%3;for(let t=0;t<9;t++){if(g[r*9+t]===v||g[t*9+c]===v||g[(br+(t/3|0))*9+bc+t%3]===v)return false}return true};
  const fill=i=>{if(i===81)return true;for(const v of shuffle([1,2,3,4,5,6,7,8,9]))if(okv(i,v)){g[i]=v;if(fill(i+1))return true}g[i]=0;return false};fill(0);
- shuffle([...Array(81).keys()]).slice(0,holes).forEach(i=>g[i]=0);G.given=g.map(v=>v>0);G.g=g;G.sel=-1;G.notes=g.map(()=>[]);G.noteMode=false}
+ let n=0;for(const i of shuffle([...Array(81).keys()])){if(n>=holes)break;const v=g[i];g[i]=0;if(sdkCount(g,2)===1)n++;else g[i]=v}return g}
 function sdkBad(i){const v=G.g[i];if(!v)return false;const r=i/9|0,c=i%9,br=r-r%3,bc=c-c%3;for(let t=0;t<9;t++){const a=r*9+t,b=t*9+c,d=(br+(t/3|0))*9+bc+t%3;if((a!==i&&G.g[a]===v)||(b!==i&&G.g[b]===v)||(d!==i&&G.g[d]===v))return true}return false}
 /* démineur */
 const nb=i=>{const n=G.n,r=i/n|0,c=i%n,o=[];for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){const rr=r+y,cc=c+x;if((y||x)&&rr>=0&&rr<n&&cc>=0&&cc<n)o.push(rr*n+cc)}return o};
