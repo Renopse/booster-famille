@@ -87,6 +87,10 @@ button{font:inherit;color:inherit}
 .pack.gold .pk-top,.pack.gold .pk-name,.pack.gold .pk-sub{color:#2b1900}
 .btn.gold{background:linear-gradient(90deg,#ffe58a,#d49a0a)!important;color:#2b1900!important}
 .gtag{display:inline-block;margin:0 0 10px;padding:4px 12px;border-radius:99px;background:linear-gradient(90deg,#ffe58a,#d49a0a);color:#2b1900;font-weight:700;font-size:.9rem}
+.pulls.restored .flip,.pulls.restored .flip .card,.recap.restored .rc{animation:none!important}
+.lbox{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:12px;cursor:zoom-out;animation:lbin .2s ease-out}
+.lbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+@keyframes lbin{from{opacity:0}}
 .pulls{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:940px;margin:18px auto 6px}
 .flip{width:calc((100% - 24px)/3);max-width:172px;aspect-ratio:5/7;perspective:900px;background:none;border:0;padding:0;cursor:pointer;animation:deal .45s var(--d) backwards}
 @media(min-width:760px){.flip{width:calc((100% - 48px)/5)}}
@@ -611,8 +615,8 @@ body:not(.can-create) [data-tab=creer],body:not(.can-create) .fab{display:none!i
 <button class="fab" data-act="fb" aria-label="Parler à Claude" title="Parler à Claude (bug, idée…)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button>
 <div id="toast" role="status"></div>
 <button id="bpop" data-act="badges" aria-live="polite"></button>
-<script src="config.js?v=20261228"></script>
-<script type="module" src="fb.js?v=20261228"></script>
+<script src="config.js?v=20261228b"></script>
+<script type="module" src="fb.js?v=20261228b"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -741,7 +745,7 @@ ${(c.full||c.story)?`<p class="full">${esc(c.full||c.story)}</p>`:''}
 <p class="by">${c.author?'Article Famileo de '+esc(c.author)+(c.when?' · '+esc(c.when):''):'Souvenir ajouté par '+esc(name(c.by))}</p>
 <div class="acts">
 <form class="listf" data-id="${esc(id)}" data-f="${sf?1:0}"><label>Mise à prix<input type="number" name="p" min="1" max="99999" value="${val(c,sf)}" inputmode="numeric"></label><label>Durée<select name="h">${ADUR.map(([h,t])=>`<option value="${h}" ${h===24?'selected':''}>${t}</option>`).join('')}</select></label><button class="btn ghostb">Mettre aux enchères</button></form>
-${Object.keys(players).length>1?`<button class="btn ghostb" data-act="newtrade">Proposer en échange</button>`:''}</div><div class="center">${del}</div>`}
+${Object.keys(players).length>1?`<button class="btn ghostb" data-act="newtrade" data-id="${esc(id)}" data-f="${sf?1:0}">Proposer en échange</button>`:''}</div><div class="center">${del}</div>`}
 const PKN=40,fold=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function pkUI(k){comp.ui=comp.ui||{};return comp.ui[k]=comp.ui[k]||{p:0,q:'',r:'',s:'sel'}}
 function compHTML(){const fr=Object.keys(players).filter(i=>i!==uid);
@@ -749,7 +753,7 @@ if(!comp.to)return `<h2>Échanger avec qui ?</h2><div class="who">${fr.map(i=>{c
 const pk=(vs,sel,k)=>{if(!vs.length)return'<p class="none">Aucune carte.</p>';const u=pkUI(k),q=fold(u.q),RO={l:0,r:1,u:2,c:3};
  let a=vs.filter(v=>(!u.r||(u.r==='f'?v.f:u.r==='s'?sel.includes(v.c.id+':'+v.f):v.c.rarity===u.r))&&(!q||fold(v.c.title).includes(q)||fold(v.c.when).includes(q)));
  const so={sel:(x,y)=>(sel.includes(y.c.id+':'+y.f)-sel.includes(x.c.id+':'+x.f))||RO[x.c.rarity]-RO[y.c.rarity]||y.f-x.f,rare:(x,y)=>RO[x.c.rarity]-RO[y.c.rarity]||y.f-x.f,comm:(x,y)=>RO[y.c.rarity]-RO[x.c.rarity],az:(x,y)=>String(x.c.title).localeCompare(String(y.c.title),'fr'),no:(x,y)=>(+x.c.no||0)-(+y.c.no||0),qty:(x,y)=>y.n-x.n}[u.s]||(()=>0);
- a.sort(so);const pages=Math.max(1,Math.ceil(a.length/PKN));u.p=Math.min(Math.max(0,u.p),pages-1);const shown=a.slice(u.p*PKN,u.p*PKN+PKN);
+ a.sort(so);if(k==='give'&&comp.first){const j=a.findIndex(v=>v.c.id+':'+v.f===comp.first);if(j>0)a.unshift(a.splice(j,1)[0])}const pages=Math.max(1,Math.ceil(a.length/PKN));u.p=Math.min(Math.max(0,u.p),pages-1);const shown=a.slice(u.p*PKN,u.p*PKN+PKN);
  const opt=(f,list)=>`<select class="pkf" data-k="${k}" data-f="${f}">${list.map(([v,t])=>`<option value="${v}" ${u[f]===v?'selected':''}>${t}</option>`).join('')}</select>`;
  const bar=`<div class="pkbar"><input class="pkf pkq" data-k="${k}" data-f="q" type="search" placeholder="Chercher un titre…" value="${esc(u.q)}">${opt('r',[['','Toutes'],['l','Légendaires'],['r','Rares'],['u','Peu communes'],['c','Communes'],['f','Brillantes'],['s','Sélectionnées']])}${opt('s',[['sel','Sélection d’abord'],['rare','Plus rares d’abord'],['comm','Plus communes d’abord'],['az','Titre A → Z'],['no','Numéro'],['qty','Exemplaires']])}</div>`;
  const pager=pages>1?`<div class="pager"><button class="dbtn" data-act="pkpage" data-k="${k}" data-d="-1" ${u.p?'':'disabled'} aria-label="Page précédente">‹</button><span>Page ${u.p+1} / ${pages} · ${pl(a.length,'carte')}</span><button class="dbtn" data-act="pkpage" data-k="${k}" data-d="1" ${u.p<pages-1?'':'disabled'} aria-label="Page suivante">›</button></div>`:`<p class="small pkn">${pl(a.length,'carte')}</p>`;
@@ -768,7 +772,8 @@ if(tab==='raretes'&&$('#rared')&&document.querySelectorAll('.rrow').length===car
 const h=V[tab](),k=vKey(h);if(k===lastVK&&tab===lastVT&&lastVEl&&v.firstElementChild===lastVEl)return;v.innerHTML=h;lastVK=k;lastVT=tab;lastVEl=v.firstElementChild}
 /* on ne reconstruit pas l’écran si seul un compte à rebours a changé : sinon les animations (booster, cartes) repartent de zéro et sautent */
 let lastVK='',lastVT='',lastVEl=null;const vKey=h=>h.replace(/(id="(?:next|banknext)"[^>]*>)[^<]*/g,'$1').replace(/(class="ttl[^"]*"[^>]*>)[^<]*/g,'$1');
-function go(t){if(!TABS.includes(t))return;if((t==='creer'||t==='raretes')&&!editor)t='booster';if(G&&G.duel&&!G.over){duelForfeit();G=null}if(modalFn)closeModal();tab=t;lock=false;try{history.replaceState(null,'','#'+t)}catch(e){}scrollTo(0,0);render()}
+function go(t){if(!TABS.includes(t))return;if((t==='creer'||t==='raretes')&&!editor)t='booster';if(lock&&tab==='booster'&&t!=='booster'){const v=$('#view');revSaved=v.querySelector('.reveal')?v.innerHTML:revBuild?revBuild():null}if(G&&G.duel&&!G.over){duelForfeit();G=null}if(modalFn)closeModal();tab=t;lock=false;try{history.replaceState(null,'','#'+t)}catch(e){}scrollTo(0,0);render();
+ if(tab==='booster'&&revSaved){lock=true;const v=$('#view');v.innerHTML=revSaved;revSaved=null;lastVK='';v.querySelectorAll('.pulls,.recap').forEach(x=>x.classList.add('restored'));revLabel()}}
 function openModal(fn){modalFn=fn;$('#sheet').innerHTML=fn();$('#modal').hidden=false;document.body.classList.add('noscroll')}
 const refreshModal=()=>{if(modalFn)$('#sheet').innerHTML=modalFn()};
 function closeModal(){modalFn=null;detailIds=[];comp=null;armed=null;$('#modal').hidden=true;document.body.classList.remove('noscroll')}
@@ -940,7 +945,7 @@ function bankOffers(){const rng=seedRng('banque-'+bankKey()),pool=cards.filter(c
 const bankBought=()=>me.bank&&me.bank.day===bankKey()&&Array.isArray(me.bank.ids)?me.bank.ids:[];
 function untilMidnight(){const d=new Date(),m=new Date(d);m.setHours(d.getHours()+1,0,0,0);const s=Math.max(0,Math.round((m-d)/1000));return Math.floor(s/60)+' min'}
 function bankHTML(){const offers=bankOffers(),got=bankBought();if(!offers.length)return'';
- return `<div class="bank"><div class="bankhead"><div><h2>La boutique de la banque</h2><p class="small">5 cartes peu communes ou plus rares, renouvelées toutes les heures (prochaines dans <b id="banknext">${untilMidnight()}</b>). Une de chaque par personne et par heure.</p></div></div>
+ return `<div class="bank"><div class="bankhead"><div><h2>La boutique de la banque</h2></div></div>
 <div class="bankgrid">${offers.map(c=>{const p=BANKP[c.rarity],done=got.includes(c.id),n=qty(c.id,0)+qty(c.id,1);return `<div class="offer"><button class="slot" data-act="detail" data-id="${esc(c.id)}" aria-label="${esc(c.title)}">${cardHTML(c,{})}</button>
 <span class="small">${n?'Déjà ×'+n:'<b class="newtag">Nouvelle pour toi</b>'}</span><button class="btn ${done?'ghostb':''}" data-act="bankbuy" data-id="${esc(c.id)}" ${done||me.coins<p?'disabled':''}>${done?'Achetée':p+' pièces'}</button></div>`}).join('')}</div></div>`}
 function bankBuy(id){const c=cardById(id);if(!c)return;const offers=bankOffers();if(!offers.some(o=>o.id===id))return toast('Cette offre a expiré : la boutique a été renouvelée.');
@@ -1085,7 +1090,7 @@ function coinFly(btn,n){const from=document.getElementById('coins'),to=document.
  const pill=from.closest('.pill,button,span');if(pill)pill.animate([{transform:'scale(1)'},{transform:'scale(.88)'},{transform:'scale(1)'}],{duration:300});
  setTimeout(()=>{const b2=document.querySelector('[data-act=buypack]')||btn;b2.animate([{boxShadow:'0 0 0 0 rgba(255,214,90,.9)'},{boxShadow:'0 0 0 14px rgba(255,214,90,0)'}],{duration:450});
   const t=to&&(to.closest('.pill,button,span')||to);if(t)t.animate([{transform:'scale(1)'},{transform:'scale(1.35)',filter:'drop-shadow(0 0 10px #fff200)'},{transform:'scale(1)'}],{duration:480,easing:'cubic-bezier(.3,1.6,.5,1)'})},last-80)}
-let revPulls=[],revK=1,pkT=0;
+let revPulls=[],revK=1,pkT=0,revBuild=null,revSaved=null;
 const GIFTS=window.FB_CONFIG?{}:{BOOST48:{b:48},TEST40:{b:40,c:10000}};
 let xferCode='';
 function xferHTML(){return window.FB_CONFIG?(me&&me.imported?'':`<form class="impf" style="margin-top:14px"><label>Code de transfert (copié depuis l’ancienne version)<textarea name="code" rows="3" autocomplete="off"></textarea></label><button class="btn ghostb">Récupérer ma collection</button></form>`):`<div style="margin-top:14px"><button class="btn ghostb" data-act="xfer">Copier mon code de transfert</button>${xferCode?`<textarea class="fbout" rows="3" readonly style="width:100%;margin-top:8px">${esc(xferCode)}</textarea>`:''}</div>`}
@@ -1098,8 +1103,8 @@ function openPack(k){norm();if(!cards.length)return toast('Ajoute d’abord des 
 const gold=isGold(nextNo());if(gold)k=1;else k=Math.min(k,toGold());
 const pulls=[];for(let i=0;i<k;i++)pulls.push(...draw(gold));pulls.sort((a,b)=>(a.c.rarity==='l')-(b.c.rarity==='l'));pulls.forEach(p=>{p.n=!owns(p.c.id);addC(p.c.id,p.f,1)});me.stock-=k;bump('packs',k);if(k>=10)bump('big10');saveMe();lock=true;renderTop();scrollTo(0,0);
 $('#view').innerHTML=`<section class="band hero"><div class="stage"><div class="pack tear${gold?' gold':''}">${packInner()}${k>1?`<span class="badge">${k}</span>`:''}</div></div></section>`;
-revPulls=pulls;revK=k;
-setTimeout(()=>{if(!lock)return;$('#view').innerHTML=`<section class="band reveal"><h1>${gold?'Booster doré':k>1?k+' boosters ouverts':'Ton booster'}</h1><div class="revtop"><button class="btn big" id="revbtn" data-act="revealnext">Tout retourner</button></div><div class="pulls${k>2?' many':''}">${pulls.map((p,i)=>`<button class="flip r-${p.c.rarity}" data-r="${p.c.rarity}" data-act="flip" data-id="${esc(p.c.id)}" data-f="${p.f?1:0}" style="--d:${Math.min(i,20)*(k>1?45:90)}ms" aria-label="Retourner la carte ${i+1}"><div class="inner"><div class="face back">${backHTML()}</div><div class="face front">${cardHTML(p.c,{foil:p.f,isNew:p.n})}</div></div></button>`).join('')}</div></section>`},reduce?30:950)}
+revPulls=pulls;revK=k;revBuild=()=>`<section class="band reveal"><h1>${gold?'Booster doré':k>1?k+' boosters ouverts':'Ton booster'}</h1><div class="revtop"><button class="btn big" id="revbtn" data-act="revealnext">Tout retourner</button></div><div class="pulls${k>2?' many':''}">${pulls.map((p,i)=>`<button class="flip r-${p.c.rarity}" data-r="${p.c.rarity}" data-act="flip" data-id="${esc(p.c.id)}" data-f="${p.f?1:0}" style="--d:${Math.min(i,20)*(k>1?45:90)}ms" aria-label="Retourner la carte ${i+1}"><div class="inner"><div class="face back">${backHTML()}</div><div class="face front">${cardHTML(p.c,{foil:p.f,isNew:p.n})}</div></div></button>`).join('')}</div></section>`;
+setTimeout(()=>{if(!lock||tab!=='booster')return;$('#view').innerHTML=revBuild()},reduce?30:950)}
 function recapHTML(pulls,k){const g=new Map();pulls.forEach(p=>{const key=p.c.id+':'+(p.f?1:0),o=g.get(key)||{c:p.c,f:p.f,n:0,isNew:false};o.n++;o.isNew=o.isNew||p.n;g.set(key,o)});
 const L=[...g.values()].sort((a,b)=>ORD.indexOf(b.c.rarity)-ORD.indexOf(a.c.rarity)||(b.f-a.f)||(b.isNew-a.isNew)||(a.c.no-b.c.no));
 const cnt=r=>pulls.filter(p=>p.c.rarity===r).length,nw=new Set(pulls.filter(p=>p.n).map(p=>p.c.id)).size,fo=pulls.filter(p=>p.f).length;
@@ -1178,12 +1183,12 @@ case'revealnext':{const box=$('.pulls'),all=[...box.querySelectorAll('.flip')],h
   if(before)ord.forEach(f=>{const a=before.get(f);if(!a)return;const b=f.getBoundingClientRect();if(!vis(b))return;const dx=a.left-b.left,dy=a.top-b.top;if(dx||dy)f.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:480,easing:'cubic-bezier(.2,.8,.2,1)'})})}
  revLabel()}break;
 case'flipall':document.querySelectorAll('.flip').forEach((f,i)=>setTimeout(()=>f.classList.add('on'),i*130));break;
-case'endreveal':lock=false;render();break;case'buypack':if(b.dataset.one)bq=1;buyPack(b);break;case'bq':setBq(b);break;case'filt':filt=b.dataset.k;colMax=180;render();break;case'fam':fam=b.dataset.k;colMax=180;render();break;case'cfopen':openModal(colFilterHTML);break;case'cfshow':cShow=b.dataset.k;colMax=180;render();break;case'cfyear':cYear=b.dataset.k;colMax=180;render();break;case'cfreset':cShow='own';filt='all';fam='all';cYear='all';colMax=180;render();break;case'cfclr':{const k=b.dataset.k;if(k==='show')cShow='own';else if(k==='type')filt='all';else if(k==='fam')fam='all';else cYear='all';colMax=180;render()}break;case'colmore':colMax+=180;render();break;
+case'endreveal':lock=false;revSaved=null;render();break;case'buypack':if(b.dataset.one)bq=1;buyPack(b);break;case'bq':setBq(b);break;case'filt':filt=b.dataset.k;colMax=180;render();break;case'fam':fam=b.dataset.k;colMax=180;render();break;case'cfopen':openModal(colFilterHTML);break;case'cfshow':cShow=b.dataset.k;colMax=180;render();break;case'cfyear':cYear=b.dataset.k;colMax=180;render();break;case'cfreset':cShow='own';filt='all';fam='all';cYear='all';colMax=180;render();break;case'cfclr':{const k=b.dataset.k;if(k==='show')cShow='own';else if(k==='type')filt='all';else if(k==='fam')fam='all';else cYear='all';colMax=180;render()}break;case'colmore':colMax+=180;render();break;
 case'detail':openDetail(id,b.closest('.grid')?colList().map(c=>c.id):b.closest('.bankgrid')?bankOffers().map(c=>c.id):b.closest('.recap')?[...document.querySelectorAll('.recap [data-id]')].map(x=>x.dataset.id):[id],+b.dataset.f||0);break;
 case'dnav':navDetail(+b.dataset.d);break;case'ver':modalFoil=+b.dataset.f;refreshModal();break;
 case'banksell':bankSell(id,+b.dataset.f);break;case'delcard':delCard(id);break;case'close':closeModal();break;
 case'buy':buy(id);break;case'unlist':unlist(id);break;
-case'newtrade':comp={to:null,give:[],want:[]};openModal(compHTML);break;case'pickfriend':comp.to=id;autoTrade();refreshModal();break;case'autotrade':autoTrade();refreshModal();break;case'cleartrade':comp.give=[];comp.want=[];refreshModal();break;
+case'newtrade':comp={to:null,give:[],want:[],first:id&&qty(id,+b.dataset.f)?id+':'+(+b.dataset.f):null};openModal(compHTML);break;case'pickfriend':comp.to=id;autoTrade();if(comp.first&&!comp.give.includes(comp.first))comp.give.unshift(comp.first);refreshModal();break;case'autotrade':autoTrade();refreshModal();break;case'cleartrade':comp.give=[];comp.want=[];refreshModal();break;
 case'xfer':xferCode=xferMake();refreshModal();copyTxt(xferCode).then(ok=>toast(ok?'Code copié ! Colle-le dans la nouvelle version.':'Sélectionne le code et copie-le.'));break;case'pkpage':{const u=pkUI(b.dataset.k);u.p+=+b.dataset.d;refreshModal();const h=$('#sheet [data-act=pkpage][data-k='+b.dataset.k+']');if(h)h.closest('.pager').scrollIntoView({block:'nearest'});break}case'pick':togglePick(b.dataset.k,b.dataset.key,+b.dataset.max);break;case'sendtrade':sendTrade();break;
 case'accept':accept(id);break;case'decline':decline(id);break;case'cancel':cancelT(id);break;
 case'game':if(modalFn)closeModal();startGame(b.dataset.g,b.dataset.l);break;case'fb':openFb();break;case'fbcopy':if(fbOut)copyTxt(fbOut.text).then(ok=>{fbOut.copied=ok;refreshModal();toast(ok?'Copié !':'Sélectionne le texte et copie-le.')});break;case'jmode':jMode=b.dataset.k==='duels'?'duels':'games';if(tab!=='jeux'||lock)go('jeux');else render();break;
@@ -1193,6 +1198,9 @@ case'dgo':duelStart();break;case'daccept':duelAccept(id);break;case'ddecline':du
 case'dretry':if(G&&G.duel&&G.duel.s)duelSave(G.duel);break;
 case'dquit':if(G&&G.duel&&!G.over){if(!G.duel.arm){G.duel.arm=1;drawGame();setTimeout(()=>{if(G&&G.duel&&!G.over){G.duel.arm=0;drawGame()}},3000)}else{duelForfeit();jMode='duels';go('jeux')}}break;
 default:gameClick(b.dataset.act,b)}});
+{let lt=0;const zoom=e=>{const big=e.target.closest('#sheet .big');if(!big)return false;const im=big.querySelector('.ph img');if(!im)return false;const o=document.createElement('div');o.className='lbox';o.innerHTML='<img alt="">';o.firstChild.src=im.currentSrc||im.src;o.onclick=()=>o.remove();document.body.appendChild(o);return true};
+ document.addEventListener('click',e=>{if(!e.target.closest('#sheet .big'))return;const n=Date.now();if(n-lt<350){lt=0;zoom(e)}else lt=n});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.querySelector('.lbox');if(o){o.remove();e.stopImmediatePropagation()}}},true)}
 document.addEventListener('contextmenu',e=>{const b=e.target.closest('.mc');if(!b||!G||G.k!=='mines'||G.over)return;e.preventDefault();const c=G.cells[+b.dataset.i];if(!c.open){c.flag=!c.flag;drawGame()}});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(f.id==='cform')createCard(f);else if(f.classList.contains('nickf')){me.nick=String(f.nick.value||'').trim().slice(0,20);saveMe();closeModal();toast('Pseudo enregistré.');render()}else if(f.classList.contains('dupf'))sellDups(f.h.value);else if(f.classList.contains('listf'))listCard(f.dataset.id,+f.dataset.f,f.p.value,f.h&&f.h.value);else if(f.classList.contains('bidf'))bid(f.dataset.id,f.p.value);else if(f.classList.contains('fbf'))sendFb(f);else if(f.classList.contains('giftf'))useGift(f);else if(f.classList.contains('impf'))xferImport(f)});
 const upd=f=>{const d=new FormData(f);$('#live').innerHTML=liveCard({t:d.get('t'),w:d.get('w'),s:d.get('s'),r:d.get('r')})};
@@ -1344,13 +1352,15 @@ setInterval(()=>{try{if(!busy&&claimDue())claims()}catch(e){}},10000);
 
 /* données */
 const onErr=e=>toast(e&&e.code==='revoked'?'Ton accès à la partie a été retiré.':'Connexion perdue : les changements reviendront plus tard.');
-async function resolveNames(){if(demo||!user)return;const ids=[...new Set([...Object.keys(players),...market.map(l=>l.seller),...trades.flatMap(t=>[t.from,t.to]),...cards.map(c=>c.by)])].filter(i=>i&&typeof i==='string'&&!asked.has(i));if(!ids.length)return;ids.forEach(i=>asked.add(i));try{const ps=await user.profiles(ids);ids.forEach(i=>names[i]=(ps&&ps[i]&&ps[i].name)||'');render()}catch(e){}}
+async function resolveNames(){if(demo||!user)return;const ids=[...new Set([...Object.keys(players),...market.map(l=>l.seller),...trades.flatMap(t=>[t.from,t.to]),...cards.map(c=>c.by)])].filter(i=>i&&typeof i==='string'&&!asked.has(i));if(!ids.length)return;ids.forEach(i=>asked.add(i));try{const ps=await user.profiles(ids);ids.forEach(i=>names[i]=(ps&&ps[i]&&ps[i].name)||'');hideP();render()}catch(e){}}
+const HIDE=((window.FAMILLE&&window.FAMILLE.caches)||['Renaud']).map(x=>fold(x).trim());
+function hideP(){const f=t=>fold(t).trim(),h=t=>{t=f(t);return !!t&&HIDE.some(x=>t===x||t.split(/\s+/)[0]===x)};for(const i of Object.keys(players))if(i!==uid&&(h(i)||h(players[i]&&players[i].nick)||h(names[i])))delete players[i]}
 function subscribe(){const slow=setTimeout(()=>{const s=$('#slow');if(s)s.textContent='La connexion est lente… la partie arrive dès que possible.'},10000);
 let dbCards=[];const mergeCards=()=>{cards=[...baseCards,...dbCards].filter(c=>typeof c.title==='string').sort((a,b)=>(a.at||0)-(b.at||0));cards.forEach((c,i)=>{c.no=i+1;if(c.r0===undefined)c.r0=ORD.includes(c.rarity)?c.rarity:'c';c.rarity=ORD.includes(rov[c.id])?rov[c.id]:c.r0});resolveNames();if(me&&checkBadges())saveMe();render()};
 const CAT=window.FB_CONFIG?(fbBase?fbBase+'/':''):'famileo/';if(!demo&&CAT)fetch(CAT+'cards.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.cards)){baseCards=d.cards.filter(c=>c&&c.fid).map(c=>Object.assign({},c,{id:'f'+String(c.fid).replace(/\W/g,''),fixed:true,file:typeof c.file==='string'?CAT+'img/'+c.file.split('/').pop():'',pf:Number.isInteger(c.pk)?CAT+'p/'+c.pk+'.jpg':''}));mergeCards();setTimeout(preloadAll,300)}}).catch(()=>{});
 db.collection('config').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='rarity'),v=d&&d.data();if(rSave)return;rov=v&&v.m&&typeof v.m==='object'?v.m:{};mergeCards()},()=>{});
 db.collection('cards').onSnapshot(s=>{dbCards=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));mergeCards()},onErr);
-db.collection('players').onSnapshot(s=>{players={};s.docs.forEach(d=>players[d.id]=d.data());const m=players[uid];
+db.collection('players').onSnapshot(s=>{players={};s.docs.forEach(d=>players[d.id]=d.data());hideP();const m=players[uid];
  if(m){if(!pending)me=fixMe(clone(m))}else if(!s.metadata.fromCache&&!creating&&!me){creating=true;me={coins:50,stock:START,tick:Date.now(),col:{},at:Date.now()};saveMe();toast('Bienvenue ! '+START+' boosters t’attendent.')}
  if(me){clearTimeout(slow);if(cards.length&&checkBadges())saveMe()}resolveNames();claims();render()},onErr);
 db.collection('market').onSnapshot(s=>{market=s.docs.map(d=>Object.assign({},d.data(),{id:d.id})).sort((a,b)=>(b.at||0)-(a.at||0));resolveNames();claims();render()},onErr);
