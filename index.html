@@ -296,6 +296,7 @@ h1{font-size:clamp(30px,6vw,44px)}h2{font-size:22px}
 /* barre d'onglets flottante */
 .tabs{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:24px;background:color-mix(in srgb,var(--panel) 82%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 12px 32px -14px rgba(0,0,0,.35);max-width:620px;margin:0 auto}
 .tabs button{min-height:62px;font:600 11.5px Inter,sans-serif;color:var(--muted);position:relative}
+.tbadge{position:absolute;top:6px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#ff2d55;color:#fff;font:800 11px/18px Inter,sans-serif;text-align:center;box-shadow:0 0 0 2px rgba(14,14,20,.9),0 0 10px rgba(255,45,85,.7);pointer-events:none;animation:tbpop .3s ease-out}@keyframes tbpop{from{transform:scale(.3)}to{transform:scale(1)}}
 .tabs button.on{color:var(--ink)}.tabs button.on svg{color:var(--red)}
 .tabs button.on::before{content:'';position:absolute;top:7px;width:38px;height:30px;border-radius:10px;background:var(--soft);z-index:-1}
 .tabs div{position:relative;z-index:0}
@@ -628,8 +629,8 @@ body:not(.can-create) [data-tab=creer],body:not(.can-create) .fab{display:none!i
 <button class="fab" data-act="fb" aria-label="Parler à Claude" title="Parler à Claude (bug, idée…)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button>
 <div id="toast" role="status"></div>
 <button id="bpop" data-act="badges" aria-live="polite"></button>
-<script src="config.js?v=20261228m"></script>
-<script type="module" src="fb.js?v=20261228m"></script>
+<script src="config.js?v=20261229a"></script>
+<script type="module" src="fb.js?v=20261229a"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -774,7 +775,8 @@ const pk=(vs,sel,k)=>{if(!vs.length)return'<p class="none">Aucune carte.</p>';co
 return `<h2>Échange avec ${esc(name(comp.to))}</h2><p class="autos">${autoMsg(comp.auto,esc(name(comp.to)))}</p><div class="row"><button class="btn ghostb" data-act="autotrade">Re-proposer la suggestion</button>${comp.give.length||comp.want.length?'<button class="link quiet" data-act="cleartrade">Tout désélectionner</button>':''}</div><h3>Tu donnes</h3>${pk(variants(me.col),comp.give,'give')}<h3>Tu demandes</h3>${pk(variants((players[comp.to]||{}).col||{}),comp.want,'want')}
 <div class="row"><button class="btn" data-act="sendtrade" ${comp.give.length||comp.want.length?'':'disabled'}>Envoyer la proposition</button><button class="btn ghostb" data-act="close">Annuler</button></div>`}
 
-function renderTop(){if(!me)return;norm();$('#coins').textContent=me.coins;$('#packs').textContent=me.stock}
+function renderTop(){if(!me)return;norm();$('#coins').textContent=me.coins;$('#packs').textContent=me.stock;tabBadge()}
+function tabBadge(){const b=document.querySelector('.tabs [data-tab="echanges"]');if(!b)return;const n=trades.filter(t=>t.to===uid&&t.status==='pending').length;let e=b.querySelector('.tbadge');if(!n){if(e)e.remove();b.removeAttribute('aria-description');return}if(!e){e=document.createElement('span');e.className='tbadge';e.setAttribute('aria-hidden','true');b.appendChild(e)}e.textContent=n>9?'9+':n;b.setAttribute('aria-description',n+' demande'+(n>1?'s':'')+' en attente')}
 function render(){document.body.classList.toggle('can-create',!!editor);if((tab==='creer'||tab==='raretes')&&!editor&&me){tab='booster';try{history.replaceState(null,'','#booster')}catch(e){}}renderTop();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));const jb=document.querySelector('.tabs [data-tab=jeux]');if(jb)jb.classList.toggle('dot',!!uid&&dIncoming().length>0);
 if(modalFn){const a=document.activeElement;if(!(a&&$('#sheet').contains(a)&&/INPUT|TEXTAREA/.test(a.tagName)))$('#sheet').innerHTML=modalFn()}
 if(lock)return;const v=$('#view');
