@@ -511,6 +511,8 @@ body::after{background:linear-gradient(118deg,transparent 0 29%,rgba(255,43,214,
 @keyframes rays{0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(70deg) scale(1.1)}}
 .flip.fx-l .card{animation:popL 1.6s .35s}
 @keyframes popL{25%{transform:scale(1.14);box-shadow:0 0 0 3px #ffe08a,0 0 60px 20px rgba(255,197,51,.95)}}
+.lstar{position:fixed;z-index:26;pointer-events:none;font-size:20px;line-height:1;margin:-10px 0 0 -10px;text-shadow:0 0 8px currentColor,0 0 2px #fff;animation:lstar 1s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes lstar{0%{opacity:0;transform:translate(0,0) scale(.2) rotate(0)}15%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(var(--z)) rotate(var(--r))}}
 .flash{position:fixed;inset:0;z-index:25;pointer-events:none;background:radial-gradient(circle at 50% 50%,#fff 0%,rgba(255,236,170,.9) 25%,rgba(255,197,51,.35) 55%,transparent 80%);animation:flash 1.2s ease-out forwards}
 @keyframes flash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
 
@@ -629,8 +631,8 @@ body:not(.can-create) [data-tab=creer],body:not(.can-create) .fab{display:none!i
 <button class="fab" data-act="fb" aria-label="Parler à Claude" title="Parler à Claude (bug, idée…)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button>
 <div id="toast" role="status"></div>
 <button id="bpop" data-act="badges" aria-live="polite"></button>
-<script src="config.js?v=20261229b"></script>
-<script type="module" src="fb.js?v=20261229b"></script>
+<script src="config.js?v=20261230a"></script>
+<script type="module" src="fb.js?v=20261230a"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -1053,10 +1055,21 @@ function navDetail(d){if(detailIds.length<2||!modalFn)return;detailIdx=(detailId
  M.addEventListener('touchend',e=>{if(detailIds.length<2||!$('#sheet .dnav'))return;if(e.target.closest('input,textarea,form'))return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4&&Date.now()-st<800)navDetail(dx<0?1:-1)},{passive:true});
  document.addEventListener('keydown',e=>{if(!modalFn||!$('#sheet .dnav')||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;if(e.key==='ArrowRight')navDetail(1);else if(e.key==='ArrowLeft')navDetail(-1)})}
 /* révélation : une animation par rareté, la légendaire se fait désirer (3 secousses, puis éclat) */
+/* étoiles qui jaillissent de la carte légendaire, de plus en plus à chaque clic */
+function legStars(b,n){if(reduce)return;const R=b.getBoundingClientRect(),cx=R.left+R.width/2,cy=R.top+R.height/2,C=['#ffd34d','#fff3b0','#ff4fd8','#38e8ff','#ffb13b'];
+ for(let i=0;i<n;i++){const s=document.createElement('span'),a=Math.random()*Math.PI*2,d=(50+Math.random()*90)*(1+n/24),z=.6+Math.random()*(.6+n/20);s.className='lstar';s.textContent=Math.random()<.75?'★':'✦';
+  s.style.cssText=`left:${cx}px;top:${cy}px;color:${C[i%C.length]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;--z:${z};--r:${Math.random()*360-180}deg;animation-delay:${Math.random()*80}ms`;document.body.appendChild(s);setTimeout(()=>s.remove(),1200)}}
+/* « wouah ! » d'une petite foule, synthétisé (aucun fichier son) */
+let AC=null;function wouah(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t0=AC.currentTime+.02,out=AC.createGain();out.gain.value=.5;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;out.connect(lp);lp.connect(AC.destination);
+ for(let i=0;i<7;i++){const t=t0+Math.random()*.07,f=i%2?170+Math.random()*40:240+Math.random()*60,o=AC.createOscillator(),g=AC.createGain(),v=AC.createOscillator(),vg=AC.createGain();o.type='sawtooth';
+  o.frequency.setValueAtTime(f*.82,t);o.frequency.linearRampToValueAtTime(f*1.18,t+.28);o.frequency.linearRampToValueAtTime(f*.78,t+.95);v.frequency.value=5+Math.random()*2;vg.gain.value=f*.025;v.connect(vg);vg.connect(o.frequency);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.09);g.gain.setValueAtTime(.16,t+.55);g.gain.exponentialRampToValueAtTime(.001,t+1.05);o.connect(g);
+  for(const[a,b2,q,gn]of[[330,820,7,1],[880,1250,9,.55],[2400,2600,6,.18]]){const bp=AC.createBiquadFilter(),fg=AC.createGain();bp.type='bandpass';bp.Q.value=q;bp.frequency.setValueAtTime(a,t);bp.frequency.linearRampToValueAtTime(a,t+.07);bp.frequency.exponentialRampToValueAtTime(b2,t+.32);fg.gain.value=gn*3;g.connect(bp);bp.connect(fg);fg.connect(out)}
+  o.start(t);v.start(t);o.stop(t+1.1);v.stop(t+1.1)}}catch(e){}}
 function revealFlip(b,force,quiet){if(!b||b.classList.contains('on'))return;const r=b.dataset.r||'c';
- if(r==='l'&&!force&&!reduce){const n=(+b.dataset.k||0)+1;b.dataset.k=n;if(n<4){b.classList.remove('shk1','shk2','shk3');void b.offsetWidth;b.classList.add('shk'+n);try{navigator.vibrate&&navigator.vibrate(30*n)}catch(e){}return}}
+ if(r==='l'&&!force&&!reduce){const n=(+b.dataset.k||0)+1;b.dataset.k=n;if(n<4){b.classList.remove('shk1','shk2','shk3');void b.offsetWidth;b.classList.add('shk'+n);legStars(b,[4,9,16][n-1]);try{navigator.vibrate&&navigator.vibrate(30*n)}catch(e){}return}}
  b.classList.remove('shk1','shk2','shk3');b.classList.add('on','fx-'+r);b.setAttribute('aria-label','Lire la carte en entier');
- if(r==='l'&&!reduce){const f=document.createElement('div');f.className='flash';document.body.appendChild(f);setTimeout(()=>f.remove(),1300);try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}}
+ if(r==='l'&&!force)wouah();if(r==='l'&&!reduce){legStars(b,30);const f=document.createElement('div');f.className='flash';document.body.appendChild(f);setTimeout(()=>f.remove(),1300);try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}}
  if(!quiet)revLabel()}
 const revLabel=()=>{const b=document.getElementById('revbtn');if(b)b.textContent=document.querySelector('.flip:not(.on):not([data-r=l])')?'Tout retourner':revK>1?'Voir le récapitulatif':'Continuer'};
 /* vente groupée des doubles : on garde 1 exemplaire normal et 1 brillant de chaque carte */
