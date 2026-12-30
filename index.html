@@ -631,8 +631,8 @@ body:not(.can-create) [data-tab=creer],body:not(.can-create) .fab{display:none!i
 <button class="fab" data-act="fb" aria-label="Parler à Claude" title="Parler à Claude (bug, idée…)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button>
 <div id="toast" role="status"></div>
 <button id="bpop" data-act="badges" aria-live="polite"></button>
-<script src="config.js?v=20261230d"></script>
-<script type="module" src="fb.js?v=20261230d"></script>
+<script src="config.js?v=20261230e"></script>
+<script type="module" src="fb.js?v=20261230e"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -886,11 +886,41 @@ function sdkTry(holes){const g=Array(81).fill(0);const okv=(i,v)=>{const r=i/9|0
  let n=0;for(const i of shuffle([...Array(81).keys()])){if(n>=holes)break;const v=g[i];g[i]=0;if(sdkCount(g,2)===1)n++;else g[i]=v}return g}
 function sdkBad(i){const v=G.g[i];if(!v)return false;const r=i/9|0,c=i%9,br=r-r%3,bc=c-c%3;for(let t=0;t<9;t++){const a=r*9+t,b=t*9+c,d=(br+(t/3|0))*9+bc+t%3;if((a!==i&&G.g[a]===v)||(b!==i&&G.g[b]===v)||(d!==i&&G.g[d]===v))return true}return false}
 /* démineur */
+/* démineur sans hasard : grille acceptée seulement si un solveur logique l'ouvre entièrement depuis le 1er clic */
+function msNb(n,i){const r=i/n|0,c=i%n,o=[];for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){const rr=r+y,cc=c+x;if((y||x)&&rr>=0&&rr<n&&cc>=0&&cc<n)o.push(rr*n+cc)}return o}
+function msSolvable(n,mine,start,M){const N2=n*n,NB=[],adj=new Int8Array(N2),st=new Int8Array(N2);/* 0 inconnue, 1 ouverte, 2 mine sûre */
+ for(let i=0;i<N2;i++){NB[i]=msNb(n,i);adj[i]=NB[i].filter(k=>mine[k]).length}
+ let opened=0;const open=i=>{const s=[i];while(s.length){const j=s.pop();if(st[j])continue;if(mine[j])return false;st[j]=1;opened++;if(!adj[j])for(const k of NB[j])if(!st[k])s.push(k)}return true};
+ open(start);
+ const goal=N2-M;
+ while(opened<goal){let prog=false;const cons=[];
+  for(let i=0;i<N2;i++){if(st[i]!==1||!adj[i])continue;const U=[];let f=0;for(const k of NB[i]){if(st[k]===0)U.push(k);else if(st[k]===2)f++}if(!U.length)continue;const r=adj[i]-f;
+   if(r===0){U.forEach(open);prog=true}else if(r===U.length){U.forEach(k=>st[k]=2);prog=true}else cons.push({U,r})}
+  if(prog)continue;
+  /* règle des sous-ensembles */
+  for(let a=0;a<cons.length&&!prog;a++)for(let b=0;b<cons.length&&!prog;b++){if(a===b)continue;const A=cons[a],B=cons[b];if(A.U.length>=B.U.length||!A.U.every(x=>B.U.includes(x)))continue;const D=B.U.filter(x=>!A.U.includes(x)),r=B.r-A.r;if(r===0){D.forEach(open);prog=true}else if(r===D.length){D.forEach(k=>st[k]=2);prog=true}}
+  if(prog)continue;
+  /* énumération des configurations possibles de la frontière (avec le nombre total de mines) */
+  const fr=[...new Set(cons.flatMap(c=>c.U))];let unk=0,known=0;for(let i=0;i<N2;i++){if(st[i]===0)unk++;else if(st[i]===2)known++}const left=M-known,inner=unk-fr.length;
+  if(fr.length&&fr.length<=26){const idx=new Map(fr.map((x,j)=>[x,j])),C=cons.map(c=>({u:c.U.map(x=>idx.get(x)),r:c.r})),byCell=fr.map(()=>[]);C.forEach((c,ci)=>c.u.forEach(j=>byCell[j].push(ci)));
+   const val=new Int8Array(fr.length).fill(-1),cntMine=new Float64Array(fr.length),cntSafe=new Float64Array(fr.length);let sols=0,nodes=0,okInner=false;
+   const ok=j=>{for(const ci of byCell[j]){const c=C[ci];let m=0,u=0;for(const x of c.u){if(val[x]===1)m++;else if(val[x]<0)u++}if(m>c.r||m+u<c.r)return false}return true};
+   const rec=(j,m)=>{if(++nodes>200000)return;if(m>left)return;if(j===fr.length){const rest=left-m;if(rest<0||rest>inner)return;sols++;if(rest>0)okInner=true;for(let x=0;x<fr.length;x++)(val[x]?cntMine:cntSafe)[x]++;return}
+    for(const v of[0,1]){val[j]=v;if(ok(j))rec(j+1,m+v)}val[j]=-1};
+   rec(0,0);
+   if(nodes<=200000&&sols){for(let x=0;x<fr.length;x++){if(!cntMine[x]){open(fr[x]);prog=true}else if(!cntSafe[x]){st[fr[x]]=2;prog=true}}
+    if(!prog&&!okInner&&inner>0){for(let i=0;i<N2;i++)if(st[i]===0&&!idx.has(i))open(i);prog=true}}}
+  if(prog)continue;
+  if(left===0){for(let i=0;i<N2;i++)if(st[i]===0)open(i);continue}
+  return false}
+ return true}
+function msPlace(n,M,start,maxTries=4000){const N2=n*n,safe=new Set([start,...msNb(n,start)]),pool=[...Array(N2).keys()].filter(j=>!safe.has(j));
+ for(let t=0;t<maxTries;t++){for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}const mine=new Uint8Array(N2);pool.slice(0,M).forEach(j=>mine[j]=1);if(msSolvable(n,mine,start,M))return{mine,t}}return null}
 const nb=i=>{const n=G.n,r=i/n|0,c=i%n,o=[];for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){const rr=r+y,cc=c+x;if((y||x)&&rr>=0&&rr<n&&cc>=0&&cc<n)o.push(rr*n+cc)}return o};
 function msChord(i){const C=G.cells,N=nb(i);if(!C[i].adj||N.filter(k=>C[k].flag).length!==C[i].adj)return;const todo=N.filter(k=>!C[k].open&&!C[k].flag);if(!todo.length)return;const fm=G.flagMode;G.flagMode=false;for(const k of todo){if(G.over)break;msOpen(k)}G.flagMode=fm;drawGame()}
 function msOpen(i){const C=G.cells;if(G.over)return;if(C[i].open){const now=Date.now();if(G.lastTap&&G.lastTap.i===i&&now-G.lastTap.t<450){G.lastTap=null;msChord(i)}else G.lastTap={i,t:now};return}
  if(G.flagMode){C[i].flag=!C[i].flag;return drawGame()}if(C[i].flag)return;const N2=G.n*G.n;
- if(!G.started){G.started=true;G.t0=Date.now();const safe=new Set([i,...nb(i)]);shuffle([...Array(N2).keys()].filter(j=>!safe.has(j))).slice(0,G.m).forEach(j=>C[j].mine=true);C.forEach((c,j)=>c.adj=nb(j).filter(k=>C[k].mine).length)}
+ if(!G.started){G.started=true;G.t0=Date.now();const ng=msPlace(G.n,G.m,i);if(ng)ng.mine.forEach((v,j)=>C[j].mine=!!v);else{const safe=new Set([i,...nb(i)]);shuffle([...Array(N2).keys()].filter(j=>!safe.has(j))).slice(0,G.m).forEach(j=>C[j].mine=true)}C.forEach((c,j)=>c.adj=nb(j).filter(k=>C[k].mine).length)}
  if(C[i].mine){G.over='lose';C.forEach(c=>{if(c.mine)c.open=true});return drawGame()}
  const st=[i];while(st.length){const j=st.pop();if(C[j].open)continue;C[j].open=true;C[j].flag=false;if(!C[j].adj)nb(j).forEach(k=>{if(!C[k].open&&!C[k].mine)st.push(k)})}
  if(C.filter(c=>c.open).length===N2-G.m)finish('win',(Date.now()-G.t0)/1000,null,gm('mines').rw[G.lv]);drawGame()}
