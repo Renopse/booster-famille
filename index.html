@@ -631,8 +631,8 @@ body:not(.can-create) [data-tab=creer],body:not(.can-create) .fab{display:none!i
 <button class="fab" data-act="fb" aria-label="Parler à Claude" title="Parler à Claude (bug, idée…)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button>
 <div id="toast" role="status"></div>
 <button id="bpop" data-act="badges" aria-live="polite"></button>
-<script src="config.js?v=20261230e"></script>
-<script type="module" src="fb.js?v=20261230e"></script>
+<script src="config.js?v=20261231a"></script>
+<script type="module" src="fb.js?v=20261231a"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -694,7 +694,7 @@ const packInner=()=>`<span class="crimp t"></span><span class="pk-top">Booster</
 function variants(col){return cards.filter(c=>col[c.id]).flatMap(c=>[0,1].map(f=>({c,f,n:+(f?col[c.id].f:col[c.id].n)||0}))).filter(v=>v.n>0)}
 const AUTO=10;
 const hasCard=(col,id)=>{const o=col&&col[id];return!!o&&((+o.n||0)+(+o.f||0))>0};
-function dupes(col){return cards.flatMap(c=>{const o=col&&col[c.id];if(!o)return[];const n=+o.n||0,f=+o.f||0;if(n+f<2)return[];return[{c,f:(n>=2||(n>=1&&f<2))?0:1}]})}
+function dupes(col){return cards.flatMap(c=>{const o=col&&col[c.id];if(!o)return[];const n=+o.n||0,f=+o.f||0;if(n+f<2)return[];return[{c,f:n>=1?0:1}]})}
 function suggest(to){const oc=(players[to]||{}).col||{};const mine=dupes(me.col).filter(v=>!hasCard(oc,v.c.id)),theirs=dupes(oc).filter(v=>!hasCard(me.col,v.c.id));const give=[],want=[];
 for(const r of ['l','r','u','c']){const a=mine.filter(v=>v.c.rarity===r),b=theirs.filter(v=>v.c.rarity===r),k=Math.min(a.length,b.length,AUTO-give.length);for(let i=0;i<k;i++){give.push(a[i].c.id+':'+a[i].f);want.push(b[i].c.id+':'+b[i].f)}}
 return{give,want,n:give.length,mine:mine.length,theirs:theirs.length}}
