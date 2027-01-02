@@ -651,8 +651,8 @@ body:not(.can-create) [data-tab=creer],body:not(.can-create) .fab{display:none!i
 <button class="fab" data-act="fb" aria-label="Parler à Claude" title="Parler à Claude (bug, idée…)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button>
 <div id="toast" role="status"></div>
 <button id="bpop" data-act="badges" aria-live="polite"></button>
-<script src="config.js?v=20270101a"></script>
-<script type="module" src="fb.js?v=20270101a"></script>
+<script src="config.js?v=20270102a"></script>
+<script type="module" src="fb.js?v=20270102a"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -908,7 +908,9 @@ function sdkBad(i){const v=G.g[i];if(!v)return false;const r=i/9|0,c=i%9,br=r-r%
 /* ===== palmarès de fin de jeu, façon « wrapped » : diapos plein écran calculées depuis les données du jeu ===== */
 const pName=id=>{const p=id===uid&&me?me:players[id],n=p&&typeof p.nick==='string'?p.nick.trim().slice(0,20):'';return n||names[id]||(id===uid?'toi':'Quelqu’un')};
 const nf=n=>Math.round(+n||0).toLocaleString('fr-FR');
-function palData(){const P=Object.keys(players).filter(id=>players[id]),col=id=>(players[id]&&players[id].col)||{},st=id=>(players[id]&&players[id].st)||{},rv=id=>{const c=cardById(id);return c?R[c.rarity].v:0},isL=id=>{const c=cardById(id);return!!c&&c.rarity==='l'};
+/* joueurs exclus du palmarès (valeurs et calculs) : Pierrick et Renaud Libralesso */
+const PAL_OUT=['pieck','pierrick','renaud','renopse'],palOut=id=>[id,pName(id)].some(x=>PAL_OUT.includes(String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().split(/[\s_-]+/)[0]));
+function palData(){const P=Object.keys(players).filter(id=>players[id]&&!palOut(id)),col=id=>(players[id]&&players[id].col)||{},st=id=>(players[id]&&players[id].st)||{},rv=id=>{const c=cardById(id);return c?R[c.rarity].v:0},isL=id=>{const c=cardById(id);return!!c&&c.rarity==='l'};
  const T=trades.filter(t=>t.status==='accepted'&&P.includes(t.from)&&P.includes(t.to)),D=duels.filter(d=>d.status==='done'&&P.includes(d.from)&&P.includes(d.to));
  /* duo louche : paires aux échanges les plus déséquilibrés (valeur des cartes selon la rareté) */
  const pair={};const pk=(a,b)=>a<b?a+'|'+b:b+'|'+a;
